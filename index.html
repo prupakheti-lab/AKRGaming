@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1a2e">
+<title>Zoo & Construction World 🦁🏗️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;touch-action:none;}
+:root{
+  --sky-top:#1a1a2e;--sky-bot:#16213e;
+  --ground-top:#2d5a27;--ground-bot:#1a3a16;
+  --ui-bg:#0f0f1a;--ui-border:#2a2a4a;
+  --accent:#ffd700;--accent2:#ff6b35;--accent3:#00e5ff;
+  --text:#ffffff;--text-dim:#8888aa;
+  --font-head:'Fredoka One',cursive;
+  --font-body:'Nunito',sans-serif;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:var(--font-body);}
+#app{width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+
+/* ========== HEADER ========== */
+.header{
+  background:linear-gradient(135deg,#0f0f1a,#1a1a2e);
+  padding:6px 12px;display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;position:relative;z-index:300;
+  border-bottom:1px solid #2a2a4a;
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent3),var(--accent2),transparent);}
+.header-left{display:flex;align-items:center;gap:8px;}
+.header-logo{font-size:1.4rem;animation:logoPulse 3s ease-in-out infinite;}
+@keyframes logoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1) rotate(5deg)}}
+.header-title{font-family:var(--font-head);font-size:0.95rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px;}
+.header-right{display:flex;align-items:center;gap:6px;}
+.score-pill{background:linear-gradient(135deg,#1a1a3e,#2a2a5e);border:1px solid var(--accent);padding:3px 10px;border-radius:20px;color:var(--accent);font-size:0.8rem;font-weight:900;transition:transform 0.2s;}
+.score-pill.pop{animation:scorePop 0.35s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes scorePop{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+.hdr-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#aaa;padding:3px 8px;border-radius:12px;font-family:var(--font-body);font-size:0.55rem;font-weight:800;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:transparent;}
+.hdr-btn:active{transform:scale(0.92);}
+.hdr-btn.danger{border-color:#ff4444;color:#ff6666;}
+.hdr-btn.danger:active{background:rgba(255,68,68,0.15);}
+
+/* ========== MISSION BAR ========== */
+.mission-bar{background:linear-gradient(135deg,#0f0f20,#1a1a30);padding:5px 10px;display:flex;align-items:center;gap:8px;z-index:300;border-bottom:1px solid #2a2a4a;flex-shrink:0;min-height:36px;position:relative;overflow:hidden;}
+.mission-bar::before{content:'';position:absolute;left:-100%;top:0;bottom:0;width:60%;background:linear-gradient(90deg,transparent,rgba(255,215,0,0.04),transparent);animation:missionShimmer 3s ease-in-out infinite;}
+@keyframes missionShimmer{0%{left:-100%}100%{left:200%}}
+.mission-icon{font-size:1.1rem;animation:missionBounce 2s ease-in-out infinite;flex-shrink:0;}
+@keyframes missionBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.mission-text{color:var(--accent);font-size:0.62rem;font-weight:800;flex:1;text-shadow:0 0 8px rgba(255,215,0,0.3);}
+.mission-skip{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#666;padding:2px 8px;border-radius:10px;font-size:0.5rem;font-weight:700;cursor:pointer;font-family:var(--font-body);}
+
+/* ========== TOOLBAR ========== */
+.toolbar{display:flex;gap:3px;padding:4px 6px;background:#0a0a16;justify-content:center;z-index:300;border-bottom:1px solid #2a2a4a;flex-shrink:0;overflow-x:auto;}
+.tool-btn{display:flex;align-items:center;gap:3px;padding:5px 8px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,0.05);color:#666;cursor:pointer;font-family:var(--font-body);font-size:0.55rem;font-weight:800;transition:all 0.2s;-webkit-tap-highlight-color:transparent;white-space:nowrap;}
+.tool-btn span{font-size:0.85rem;}
+.tool-btn.active{background:var(--tb);border-color:var(--tc);color:var(--tc);box-shadow:0 0 12px var(--tc)44,inset 0 0 8px var(--tc)11;}
+.tool-btn:active{transform:scale(0.9);}
+
+/* ========== GAME SITE ========== */
+.site{flex:1;position:relative;overflow:hidden;min-height:0;}
+
+/* Parallax layers */
+.layer-sky{position:absolute;inset:0;z-index:1;transition:all 3s ease;}
+.layer-mountains{position:absolute;bottom:38%;left:0;right:0;z-index:2;pointer-events:none;}
+.layer-clouds{position:absolute;top:0;left:0;right:0;height:45%;z-index:3;pointer-events:none;}
+.layer-ground{position:absolute;bottom:0;left:0;right:0;height:42%;z-index:4;transition:all 3s ease;}
+.layer-grass{position:absolute;bottom:40%;left:0;right:0;height:60px;z-index:5;pointer-events:none;}
+.layer-objects{position:absolute;inset:0;z-index:10;}
+.layer-weather{position:absolute;inset:0;pointer-events:none;z-index:90;}
+.layer-stars{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 3s ease;}
+.layer-particles{position:absolute;inset:0;pointer-events:none;z-index:95;}
+
+/* Sun/Moon */
+.sun-moon{position:absolute;right:40px;top:12px;border-radius:50%;z-index:3;pointer-events:none;transition:all 3s ease;}
+
+/* Clouds */
+.cloud{position:absolute;pointer-events:none;animation:cloudDrift var(--spd) linear infinite;opacity:0.9;transition:opacity 3s;}
+@keyframes cloudDrift{0%{transform:translateX(-200px) scaleX(var(--sx,1))}100%{transform:translateX(calc(100vw+200px)) scaleX(var(--sx,1))}}
+
+/* Ground decoration */
+.grass-blade{position:absolute;bottom:0;animation:grassSway var(--gs,3s) ease-in-out infinite;transform-origin:bottom center;}
+@keyframes grassSway{0%,100%{transform:rotate(var(--ga,-3deg))}50%{transform:rotate(var(--gb,3deg))}}
+
+/* ========== PLACED OBJECTS ========== */
+.placed-vehicle,.placed-building,.placed-animal{position:absolute;cursor:pointer;z-index:50;}
+.placed-building{z-index:30;}
+.placed-vehicle.dropping,.placed-building.dropping,.placed-animal.dropping{animation:dropBounce 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;}
+@keyframes dropBounce{0%{opacity:0;transform:translate(-50%,-200%) scale(0.3) rotate(-20deg)}70%{transform:translate(-50%,-44%) scale(1.08) rotate(2deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+.placed-vehicle.bouncing{animation:objBounce 0.55s ease-in-out;}
+@keyframes objBounce{0%,100%{transform:translate(-50%,-50%)}30%{transform:translate(-50%,-68%) scale(1.08)}60%{transform:translate(-50%,-50%) scale(0.96)}}
+.placed-animal.excited{animation:animalExcite 0.5s ease-in-out;}
+@keyframes animalExcite{0%,100%{transform:translate(-50%,-50%) scale(1)}25%{transform:translate(-50%,-65%) scale(1.15) rotate(-8deg)}75%{transform:translate(-50%,-58%) scale(1.1) rotate(6deg)}}
+.placed-animal.walking{filter:drop-shadow(0 6px 10px rgba(0,0,0,0.4));}
+.placed-vehicle.driving{filter:drop-shadow(0 6px 12px rgba(0,0,0,0.4));}
+.shadow-blob{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,0.2);filter:blur(3px);transition:all 0.3s;}
+
+/* Siren lights */
+.siren-bar{position:absolute;top:-8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none;}
+.siren-dot{width:8px;height:8px;border-radius:50%;}
+.siren-dot.r{background:#FF0000;animation:sirenR 0.4s linear infinite;}
+.siren-dot.b{background:#0066FF;animation:sirenB 0.4s linear infinite;}
+@keyframes sirenR{0%,49%{opacity:1;box-shadow:0 0 10px 4px #FF0000}50%,100%{opacity:0.15;box-shadow:none}}
+@keyframes sirenB{0%,49%{opacity:0.15;box-shadow:none}50%,100%{opacity:1;box-shadow:0 0 10px 4px #0066FF}}
+
+/* Fire on buildings */
+.fire-wrap{position:absolute;bottom:0;left:0;right:0;pointer-events:none;z-index:60;}
+.emg-badge{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#ff2200;color:white;font-size:0.5rem;font-weight:900;padding:2px 7px;border-radius:8px;animation:badgePulse 0.5s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap;}
+@keyframes badgePulse{0%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1.12)}}
+.smoke-puff{position:absolute;border-radius:50%;background:rgba(60,60,60,0.5);animation:smokeUp 1.8s ease-out infinite;}
+@keyframes smokeUp{0%{opacity:0.7;transform:translate(0,0) scale(0.4)}100%{opacity:0;transform:translate(var(--sdx,0),var(--sdy,-50px)) scale(1.8)}}
+@keyframes emergFlash{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,0,0,0)}50%{box-shadow:inset 0 0 0 3px rgba(255,0,0,0.4)}}
+.emergency-mode{animation:emergFlash 0.8s ease-in-out infinite;}
+
+/* Water stream */
+.water-stream{position:absolute;pointer-events:none;z-index:200;border-radius:4px;animation:waterPulse 0.4s ease-in-out infinite alternate;}
+@keyframes waterPulse{0%{opacity:0.9;height:7px}100%{opacity:0.6;height:4px}}
+
+/* ========== EFFECTS ========== */
+.effect-host{position:absolute;pointer-events:none;z-index:100;}
+.particle{position:absolute;border-radius:50%;animation:particleFly var(--dur,0.8s) ease-out forwards;}
+@keyframes particleFly{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-60px)) scale(0.2) rotate(var(--rot,0))}}
+.spark{position:absolute;border-radius:2px;animation:sparkFly 0.7s ease-out forwards;}
+@keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+.flash{position:absolute;border-radius:50%;animation:flashOut 0.4s ease-out forwards;}
+@keyframes flashOut{0%{opacity:0.9;transform:scale(0.2)}100%{opacity:0;transform:scale(4)}}
+.text-pop{position:absolute;transform:translate(-50%,-50%);padding:6px 14px;border-radius:20px;color:white;font-size:1.0rem;font-weight:900;letter-spacing:1px;white-space:nowrap;animation:textFloat 1.3s ease-out forwards;z-index:200;text-shadow:1px 1px 2px rgba(0,0,0,0.5);pointer-events:none;font-family:var(--font-head);}
+@keyframes textFloat{0%{opacity:0;transform:translate(-50%,-50%) scale(0.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}60%{opacity:1;transform:translate(-50%,calc(-50% - 18px)) scale(1)}100%{opacity:0;transform:translate(-50%,calc(-50% - 45px)) scale(0.85)}}
+.paw-trail{position:absolute;pointer-events:none;animation:pawFade 1s ease-out forwards;font-size:1rem;z-index:60;}
+@keyframes pawFade{0%{opacity:0;transform:scale(0) rotate(var(--r,0))}40%{opacity:1;transform:scale(1.3) rotate(var(--r,0))}100%{opacity:0;transform:scale(0.8) rotate(var(--r,0))}}
+.confetti-bit{position:absolute;animation:confettiFall var(--dur) ease-out var(--del) forwards;}
+@keyframes confettiFall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+.firework-dot{position:absolute;border-radius:50%;animation:fwBurst 0.9s ease-out forwards;}
+@keyframes fwBurst{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0.1)}}
+.ring-burst{position:absolute;border-radius:50%;border:3px solid var(--rc,#ffd700);animation:ringOut 0.6s ease-out forwards;}
+@keyframes ringOut{0%{opacity:0.9;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(3)}}
+.hint-text{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);color:rgba(255,255,255,0.3);font-size:1rem;font-weight:900;text-align:center;pointer-events:none;letter-spacing:2px;z-index:15;font-family:var(--font-head);text-shadow:0 2px 10px rgba(0,0,0,0.5);animation:hintPulse 2s ease-in-out infinite;}
+@keyframes hintPulse{0%,100%{opacity:0.5}50%{opacity:0.9}}
+
+/* Roads */
+.road-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:8;}
+.hole{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:5;}
+.rock{position:absolute;transform:translate(-50%,-50%);z-index:20;}
+.rock.smashable{cursor:crosshair;}
+.cone{position:absolute;pointer-events:none;z-index:12;}
+.dirt-pile{position:absolute;pointer-events:none;z-index:11;}
+
+/* ========== MISSION COMPLETE ========== */
+.mc-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.65);z-index:600;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.3s ease;backdrop-filter:blur(4px);}
+.mc-card{background:linear-gradient(135deg,#1a1a3e,#2a1a3e,#1a2a3e);border:1px solid rgba(255,215,0,0.4);padding:28px 40px;border-radius:24px;text-align:center;animation:cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 40px rgba(255,215,0,0.15),inset 0 0 40px rgba(255,215,0,0.03);}
+.mc-card h2{color:var(--accent);font-family:var(--font-head);font-size:1.8rem;text-shadow:0 0 20px rgba(255,215,0,0.5);margin-bottom:6px;}
+.mc-reward{font-size:2.5rem;margin:10px 0;animation:rewardSpin 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes rewardSpin{0%{transform:scale(0) rotate(-180deg)}100%{transform:scale(1) rotate(0)}}
+.mc-pts{color:#88aaff;font-size:0.9rem;font-weight:800;}
+.mc-btn{margin-top:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;padding:10px 28px;border-radius:20px;font-family:var(--font-head);font-size:1rem;color:#1a1a2e;cursor:pointer;box-shadow:0 4px 20px rgba(255,215,0,0.3);transition:transform 0.2s;}
+.mc-btn:active{transform:scale(0.94);}
+@keyframes cardIn{0%{opacity:0;transform:scale(0.3) rotate(-8deg)}70%{transform:scale(1.05) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+
+/* Milestone banner */
+.milestone{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1a2e;padding:14px 32px;border-radius:20px;font-family:var(--font-head);font-size:1.4rem;z-index:500;animation:cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;text-align:center;box-shadow:0 8px 40px rgba(255,215,0,0.5);}
+.milestone small{display:block;font-size:0.7rem;opacity:0.8;font-family:var(--font-body);}
+
+/* Rain / Snow */
+.rain-drop{position:absolute;width:1.5px;background:linear-gradient(transparent,rgba(130,190,255,0.65));border-radius:1px;pointer-events:none;animation:rainFall var(--dur) linear infinite;animation-delay:var(--del);}
+@keyframes rainFall{0%{top:-4%;opacity:0.8}100%{top:106%;opacity:0}}
+.snow-flake{position:absolute;width:var(--sz);height:var(--sz);background:white;border-radius:50%;opacity:0.85;pointer-events:none;animation:snowFall var(--dur) linear infinite;animation-delay:var(--del);}
+@keyframes snowFall{0%{top:-4%;transform:translateX(0)}25%{transform:translateX(12px)}50%{transform:translateX(-12px)}75%{transform:translateX(6px)}100%{top:106%;transform:translateX(0)}}
+
+/* ========== PICKER ========== */
+.picker-container{background:linear-gradient(to top,#0a0a18,#0f0f20);border-top:1px solid #2a2a4a;z-index:300;flex-shrink:0;}
+.picker-tabs{display:flex;background:#080812;}
+.picker-tab{flex:1;padding:5px 4px;text-align:center;font-size:0.55rem;font-weight:900;color:#444;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;font-family:var(--font-body);letter-spacing:0.5px;}
+.picker-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:linear-gradient(to bottom,rgba(255,215,0,0.05),transparent);}
+.picker{padding:5px;display:flex;gap:3px;justify-content:center;overflow-x:auto;transition:opacity 0.3s;}
+.picker.dimmed{opacity:0.35;pointer-events:none;}
+.item-btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,0.04);cursor:pointer;transition:all 0.2s;min-width:50px;-webkit-tap-highlight-color:transparent;}
+.item-btn.selected{transform:scale(1.1);}
+.item-btn:active{transform:scale(0.9);}
+.item-label{font-size:0.44rem;font-weight:900;font-family:var(--font-body);color:#666;transition:color 0.2s;}
+
+/* Night glow */
+.night-glow{filter:drop-shadow(0 0 10px rgba(255,220,80,0.7));}
+
+/* Heli rotor */
+.rotor{animation:rotorSpin 0.12s linear infinite;transform-origin:center;}
+@keyframes rotorSpin{to{transform:rotate(360deg)}}
+
+/* School bus kids */
+.bus-kids{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:0.75rem;animation:kidsPopUp 0.4s ease-out;pointer-events:none;}
+@keyframes kidsPopUp{0%{opacity:0;transform:translateX(-50%) translateY(12px)}100%{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="bgCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+<script>
+'use strict';
+const $=(s,p)=>(p||document).querySelector(s);
+const $$=(s,p)=>[...(p||document).querySelectorAll(s)];
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e;};
+
+// =================== AUDIO ENGINE ===================
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+let masterGain=AC.createGain();masterGain.gain.value=0.6;masterGain.connect(AC.destination);
+
+function playTone(freq,type='sine',duration=0.3,vol=0.1,freqEnd=null,delay=0){
+  try{
+    const t=AC.currentTime+delay;
+    const osc=AC.createOscillator();const g=AC.createGain();
+    osc.type=type;osc.frequency.setValueAtTime(freq,t);
+    if(freqEnd)osc.frequency.linearRampToValueAtTime(freqEnd,t+duration);
+    g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+duration);
+    osc.connect(g);g.connect(masterGain);
+    osc.start(t);osc.stop(t+duration+0.05);
+  }catch(e){}
+}
+function playChord(notes,type='sine',dur=0.3,vol=0.07){
+  notes.forEach((f,i)=>playTone(f,type,dur,vol,null,i*0.05));
+}
+function playNoise(dur=0.3,vol=0.08,lpFreq=2000){
+  try{
+    const t=AC.currentTime;
+    const buf=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate);
+    const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const src=AC.createBufferSource();src.buffer=buf;
+    const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lpFreq;
+    const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+dur);
+    src.connect(f);f.connect(g);g.connect(masterGain);src.start(t);
+  }catch(e){}
+}
+
+const SOUNDS={
+  place:()=>{playTone(300,'sine',0.15,0.08,800);},
+  honk:()=>{playTone(200,'square',0.12,0.07,260);playTone(260,'square',0.12,0.06,200,0.13);},
+  smash:()=>{playNoise(0.3,0.12,800);playTone(150,'sawtooth',0.3,0.08,50);},
+  dig:()=>{playNoise(0.25,0.09,400);playTone(120,'triangle',0.2,0.05,80);},
+  drive:()=>{playTone(80,'sawtooth',0.4,0.06,120);},
+  build:()=>{playChord([400,500,600],'sine',0.25,0.07);},
+  siren:()=>{playTone(600,'square',0.5,0.07,900);playTone(900,'square',0.5,0.05,600,0.25);},
+  water:()=>{playNoise(0.6,0.1,3000);playTone(1200,'sine',0.5,0.05,300);},
+  fire:()=>{playNoise(0.5,0.1,600);playTone(80,'sawtooth',0.4,0.07,120);},
+  extinguish:()=>{playChord([800,700,600,500],'sine',0.15,0.07);},
+  zoom:()=>{playTone(400,'sawtooth',0.3,0.07,1200);},
+  jump:()=>{playTone(200,'square',0.5,0.08,600);playNoise(0.3,0.1,1000);},
+  bus:()=>{playTone(250,'square',0.15,0.07);playTone(300,'square',0.15,0.06,250,0.15);},
+  mission:()=>{[523,659,784,1047,1319].forEach((f,i)=>playTone(f,'sine',0.2,0.08,null,i*0.1));},
+  weather:()=>{playTone(200,'sine',0.4,0.06,400);},
+  // Animal sounds
+  roar:()=>{playNoise(0.6,0.13,300);playTone(60,'sawtooth',0.6,0.1,180);},
+  trumpet:()=>{playTone(220,'square',0.15,0.1,440);playTone(440,'square',0.15,0.09,330,0.15);playTone(330,'square',0.2,0.08,220,0.3);},
+  squeak:()=>{playTone(800,'sine',0.12,0.09,1200);playTone(1200,'sine',0.12,0.07,700,0.13);},
+  oohooh:()=>{[300,380,300,420,300].forEach((f,i)=>playTone(f,'triangle',0.14,0.08,null,i*0.14));},
+  splash:()=>{playNoise(0.5,0.12,4000);playTone(400,'sine',0.4,0.07,100);},
+  growl:()=>{playNoise(0.5,0.1,500);playTone(70,'sawtooth',0.5,0.09,90);playTone(90,'sawtooth',0.2,0.07,60,0.3);},
+  squawk:()=>{playTone(1000,'square',0.08,0.09);playTone(600,'square',0.1,0.07,900,0.09);},
+  neehee:()=>{playTone(350,'sawtooth',0.2,0.08,600);playTone(600,'sawtooth',0.2,0.07,300,0.22);},
+  munch:()=>{[0,0.09,0.18,0.27].forEach(d=>playTone(180,'triangle',0.09,0.07,null,d));},
+  hello:()=>{[523,659,523,784].forEach((f,i)=>playTone(f,'sine',0.12,0.08,null,i*0.12));},
+};
+const ANIMAL_SND_MAP={lion:'roar',elephant:'trumpet',giraffe:'munch',zebra:'neehee',penguin:'squeak',monkey:'oohooh',hippo:'splash',tiger:'growl',flamingo:'squawk',parrot:'hello'};
+function playSound(t){try{AC.resume();(SOUNDS[t]||SOUNDS.place)();}catch(e){}}
+
+// =================== BACKGROUND CANVAS ===================
+const bgCanvas=document.getElementById('bgCanvas');
+const bgCtx=bgCanvas.getContext('2d');
+let particles=[];
+function initBgCanvas(){
+  bgCanvas.width=window.innerWidth;bgCanvas.height=window.innerHeight;
+}
+function spawnBgParticle(){
+  particles.push({x:Math.random()*bgCanvas.width,y:bgCanvas.height*(0.3+Math.random()*0.4),
+    vx:(Math.random()-0.5)*0.4,vy:-Math.random()*0.5-0.1,
+    r:Math.random()*2+0.5,life:1,decay:0.005+Math.random()*0.008,
+    color:`hsla(${30+Math.random()*40},80%,70%,`});
+}
+function drawBgCanvas(){
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+  if(Math.random()<0.08)spawnBgParticle();
+  particles=particles.filter(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;
+    if(p.life<=0)return false;
+    bgCtx.beginPath();bgCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    bgCtx.fillStyle=p.color+p.life+')';bgCtx.fill();
+    return true;
+  });
+  requestAnimationFrame(drawBgCanvas);
+}
+
+// =================== VEHICLES ===================
+const VEHICLES=[
+  {id:'excavator',name:'Digger',color:'#F5A623',sound:'DIG DIG!',special:'dig',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 120 100" width="${80*s}" height="${67*s}">
+    <rect x="10" y="70" width="70" height="20" rx="10" fill="#333"/>
+    <circle cx="20" cy="80" r="8" fill="#555">${a?'<animateTransform attributeName="transform" type="rotate" values="0 20 80;360 20 80" dur="0.9s" repeatCount="indefinite"/>':''}</circle>
+    <circle cx="50" cy="80" r="8" fill="#555">${a?'<animateTransform attributeName="transform" type="rotate" values="0 50 80;360 50 80" dur="0.9s" repeatCount="indefinite"/>':''}</circle>
+    <circle cx="70" cy="80" r="8" fill="#555">${a?'<animateTransform attributeName="transform" type="rotate" values="0 70 80;360 70 80" dur="0.9s" repeatCount="indefinite"/>':''}</circle>
+    <rect x="15" y="45" width="55" height="28" rx="5" fill="#F5A623"/>
+    <rect x="18" y="49" width="22" height="16" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <rect x="44" y="49" width="6" height="4" rx="1" fill="#E8921A"/>
+    <g transform-origin="59 55">${a?'<animateTransform attributeName="transform" type="rotate" values="-15 59 55;15 59 55;-15 59 55" dur="2s" repeatCount="indefinite"/>':''}
+      <rect x="55" y="18" width="8" height="38" rx="3" fill="#E8921A"/>
+      <rect x="58" y="4" width="7" height="26" rx="2" fill="#D4801A" transform="rotate(22,61,15)"/>
+      <path d="M76 7 L92 7 L97 20 L71 20 Z" fill="#777"/>
+    </g>
+    <circle cx="82" cy="78" r="6" fill="#555"/><circle cx="82" cy="78" r="3" fill="#888"/>
+   </svg>`},
+  {id:'dump-truck',name:'Dumper',color:'#E74C3C',sound:'BEEP BEEP!',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 120 90" width="${80*s}" height="${60*s}">
+    <circle cx="28" cy="74" r="12" fill="#222">${a?'<animateTransform attributeName="transform" type="rotate" values="0 28 74;360 28 74" dur="0.7s" repeatCount="indefinite"/>':''}</circle><circle cx="28" cy="74" r="5" fill="#777"/>
+    <circle cx="85" cy="74" r="12" fill="#222">${a?'<animateTransform attributeName="transform" type="rotate" values="0 85 74;360 85 74" dur="0.7s" repeatCount="indefinite"/>':''}</circle><circle cx="85" cy="74" r="5" fill="#777"/>
+    <rect x="5" y="40" width="30" height="28" rx="5" fill="#E74C3C"/>
+    <rect x="10" y="45" width="18" height="13" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <g transform-origin="38 62">${a?'<animateTransform attributeName="transform" type="rotate" values="0 38 62;-10 38 62;0 38 62" dur="3s" repeatCount="indefinite"/>':''}
+      <path d="M38 24 L106 24 L106 62 L38 62 Z" fill="#C0392B"/>
+      <path d="M42 24 L52 10 L72 6 L90 10 L102 24 Z" fill="#8B7355"/>
+    </g>
+   </svg>`},
+  {id:'crane',name:'Crane',color:'#3498DB',sound:'WHIRRR!',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 130 115" width="${87*s}" height="${77*s}">
+    <rect x="15" y="85" width="65" height="15" rx="7" fill="#333"/>
+    <circle cx="25" cy="92" r="6" fill="#555"/><circle cx="48" cy="92" r="6" fill="#555"/><circle cx="68" cy="92" r="6" fill="#555"/>
+    <rect x="20" y="58" width="48" height="30" rx="5" fill="#2980B9"/>
+    <rect x="26" y="63" width="18" height="14" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <rect x="42" y="5" width="8" height="56" fill="#F1C40F"/>
+    <rect x="44" y="5" width="58" height="6" rx="2" fill="#F1C40F"/>
+    <line x1="98" y1="11" x2="98" y2="${a?'36':'46'}" stroke="#333" stroke-width="2">${a?'<animate attributeName="y2" values="46;30;46" dur="2.5s" repeatCount="indefinite"/>':''}</line>
+    <rect x="93" y="${a?'36':'46'}" width="10" height="8" rx="2" fill="#888">${a?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -16;0 0" dur="2.5s" repeatCount="indefinite"/>':''}</rect>
+    <rect x="50" y="5" width="6" height="6" fill="#F39C12"/>
+    <rect x="62" y="5" width="6" height="6" fill="#F39C12"/>
+    <rect x="74" y="5" width="6" height="6" fill="#F39C12"/>
+    <rect x="86" y="5" width="6" height="6" fill="#F39C12"/>
+   </svg>`},
+  {id:'bulldozer',name:'Dozer',color:'#F39C12',sound:'RUMBLE!',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 120 90" width="${80*s}" height="${60*s}">
+    <rect x="18" y="55" width="68" height="24" rx="12" fill="#333"/>
+    <circle cx="30" cy="67" r="9" fill="#444">${a?'<animateTransform attributeName="transform" type="rotate" values="0 30 67;360 30 67" dur="1s" repeatCount="indefinite"/>':''}</circle>
+    <circle cx="52" cy="67" r="9" fill="#444">${a?'<animateTransform attributeName="transform" type="rotate" values="0 52 67;360 52 67" dur="1s" repeatCount="indefinite"/>':''}</circle>
+    <circle cx="74" cy="67" r="9" fill="#444">${a?'<animateTransform attributeName="transform" type="rotate" values="0 74 67;360 74 67" dur="1s" repeatCount="indefinite"/>':''}</circle>
+    <rect x="24" y="28" width="52" height="30" rx="5" fill="#F39C12"/>
+    <rect x="30" y="33" width="20" height="14" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <g transform-origin="5 50">${a?'<animateTransform attributeName="transform" type="translate" values="0 0;4 0;0 0" dur="1.2s" repeatCount="indefinite"/>':''}
+      <rect x="2" y="33" width="9" height="36" rx="4" fill="#BDC3C7"/>
+      <rect x="4" y="30" width="22" height="6" rx="2" fill="#D5D8DC"/>
+    </g>
+    ${a?'<circle cx="88" cy="40" r="5" fill="#FF8C00" opacity="0.7"><animate attributeName="r" values="5;8;5" dur="0.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0.2;0.7" dur="0.6s" repeatCount="indefinite"/></circle>':''}
+   </svg>`},
+  {id:'cement-mixer',name:'Mixer',color:'#2ECC71',sound:'CHUG CHUG!',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 120 90" width="${80*s}" height="${60*s}">
+    <circle cx="24" cy="74" r="11" fill="#222">${a?'<animateTransform attributeName="transform" type="rotate" values="0 24 74;360 24 74" dur="0.8s" repeatCount="indefinite"/>':''}</circle><circle cx="24" cy="74" r="5" fill="#777"/>
+    <circle cx="80" cy="74" r="11" fill="#222">${a?'<animateTransform attributeName="transform" type="rotate" values="0 80 74;360 80 74" dur="0.8s" repeatCount="indefinite"/>':''}</circle><circle cx="80" cy="74" r="5" fill="#777"/>
+    <rect x="5" y="42" width="28" height="28" rx="5" fill="#2ECC71"/>
+    <rect x="10" y="47" width="16" height="12" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <g transform-origin="68 44">${a?'<animateTransform attributeName="transform" type="rotate" values="0 68 44;360 68 44" dur="2.5s" repeatCount="indefinite"/>':''}
+      <ellipse cx="68" cy="44" rx="28" ry="22" fill="#BDC3C7"/>
+      <ellipse cx="68" cy="44" rx="22" ry="16" fill="#CCD1D1"/>
+      <line x1="50" y1="36" x2="86" y2="52" stroke="#AAA" stroke-width="2"/>
+      <line x1="50" y1="52" x2="86" y2="36" stroke="#AAA" stroke-width="2"/>
+    </g>
+   </svg>`},
+  {id:'fire-truck',name:'Fire!',color:'#FF2200',sound:'WEE-WOO!',special:'water',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 140 90" width="${93*s}" height="${60*s}">
+    <circle cx="25" cy="74" r="11" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 25 74;360 25 74" dur="0.6s" repeatCount="indefinite"/>':''}</circle><circle cx="25" cy="74" r="5" fill="#666"/>
+    <circle cx="100" cy="74" r="11" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 100 74;360 100 74" dur="0.6s" repeatCount="indefinite"/>':''}</circle><circle cx="100" cy="74" r="5" fill="#666"/>
+    <rect x="42" y="22" width="82" height="6" rx="2" fill="#999"/>
+    <line x1="52" y1="22" x2="52" y2="28" stroke="#777" stroke-width="2"/>
+    <line x1="64" y1="22" x2="64" y2="28" stroke="#777" stroke-width="2"/>
+    <line x1="76" y1="22" x2="76" y2="28" stroke="#777" stroke-width="2"/>
+    <line x1="88" y1="22" x2="88" y2="28" stroke="#777" stroke-width="2"/>
+    <line x1="100" y1="22" x2="100" y2="28" stroke="#777" stroke-width="2"/>
+    <line x1="112" y1="22" x2="112" y2="28" stroke="#777" stroke-width="2"/>
+    <rect x="5" y="34" width="35" height="34" rx="5" fill="#CC0000"/>
+    <rect x="10" y="39" width="20" height="14" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <rect x="42" y="27" width="88" height="40" rx="4" fill="#FF2200"/>
+    <rect x="5" y="51" width="125" height="5" rx="1" fill="#FFD700"/>
+    <rect x="18" y="29" width="16" height="7" rx="3" fill="#222"/>
+    <circle cx="22" cy="32" r="3" fill="${a?'#FF4':'#900'}">${a?'<animate attributeName="fill" values="#FF4400;#FFFF00;#FF4400" dur="0.35s" repeatCount="indefinite"/>':''}</circle>
+    <circle cx="30" cy="32" r="3" fill="${a?'#00F':'#009'}">${a?'<animate attributeName="fill" values="#0044FF;#FF4400;#0044FF" dur="0.35s" repeatCount="indefinite"/>':''}</circle>
+    <rect x="116" y="17" width="6" height="32" rx="2" fill="#CCC"/>
+    <rect x="120" y="15" width="14" height="5" rx="2" fill="#AAA"/>
+    ${a?`<path d="M134 17 Q148 8 155 6" stroke="#4FC3F7" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9"><animate attributeName="d" values="M134 17 Q148 8 155 6;M134 17 Q150 5 158 4;M134 17 Q146 10 153 8" dur="0.4s" repeatCount="indefinite"/></path>
+    <circle cx="156" cy="6" r="5" fill="#4FC3F7" opacity="0.8"><animate attributeName="r" values="5;8;5" dur="0.4s" repeatCount="indefinite"/></circle>`:''}
+   </svg>`},
+  {id:'helicopter',name:'Heli',color:'#1ABC9C',sound:'CHOP CHOP!',special:'fly',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 120 90" width="${80*s}" height="${60*s}">
+    <ellipse cx="50" cy="55" rx="35" ry="18" fill="#1ABC9C"/>
+    <ellipse cx="50" cy="50" rx="16" ry="13" fill="#87CEEB" opacity="0.9"/>
+    <rect x="80" y="50" width="30" height="5" rx="2" fill="#16A085"/>
+    <polygon points="108,43 118,52 108,56" fill="#E74C3C"/>
+    <line x1="14" y1="72" x2="86" y2="72" stroke="#222" stroke-width="3"/>
+    <line x1="20" y1="72" x2="14" y2="80" stroke="#222" stroke-width="2"/><line x1="80" y1="72" x2="86" y2="80" stroke="#222" stroke-width="2"/>
+    <line x1="10" y1="80" x2="28" y2="80" stroke="#222" stroke-width="2"/><line x1="70" y1="80" x2="88" y2="80" stroke="#222" stroke-width="2"/>
+    <line x1="50" y1="37" x2="50" y2="30" stroke="#555" stroke-width="2"/>
+    <g class="${a?'rotor':''}" style="transform-origin:50px 30px"><rect x="5" y="28" width="90" height="4" rx="2" fill="#444"/></g>
+    <g class="${a?'rotor':''}" style="transform-origin:50px 30px;animation-delay:-0.06s"><rect x="5" y="28" width="90" height="4" rx="2" fill="#555" transform="rotate(60,50,30)"/></g>
+    ${a?'<ellipse cx="50" cy="88" rx="30" ry="5" fill="rgba(0,0,0,0.2)"><animate attributeName="rx" values="30;35;30" dur="0.8s" repeatCount="indefinite"/></ellipse>':''}
+   </svg>`},
+  {id:'police-car',name:'Police',color:'#2980B9',sound:'WOO-WOO!',special:'siren',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 110 75" width="${73*s}" height="${50*s}">
+    <circle cx="24" cy="62" r="10" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 24 62;360 24 62" dur="0.5s" repeatCount="indefinite"/>':''}</circle><circle cx="24" cy="62" r="5" fill="#777"/>
+    <circle cx="82" cy="62" r="10" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 82 62;360 82 62" dur="0.5s" repeatCount="indefinite"/>':''}</circle><circle cx="82" cy="62" r="5" fill="#777"/>
+    <rect x="8" y="32" width="90" height="27" rx="8" fill="white"/>
+    <rect x="8" y="40" width="42" height="19" rx="2" fill="#1A5276"/>
+    <rect x="56" y="40" width="42" height="19" rx="2" fill="#1A252F"/>
+    <path d="M28 32 L38 14 L72 14 L82 32" fill="#2980B9"/>
+    <rect x="42" y="34" width="20" height="10" rx="2" fill="#87CEEB" opacity="0.9"/>
+    <rect x="8" y="50" width="8" height="4" fill="#000"/><rect x="24" y="50" width="8" height="4" fill="#000"/>
+    <rect x="40" y="50" width="8" height="4" fill="#000"/><rect x="56" y="50" width="8" height="4" fill="#000"/>
+    <rect x="72" y="50" width="8" height="4" fill="#000"/><rect x="88" y="50" width="8" height="4" fill="#000"/>
+    <rect x="32" y="12" width="42" height="8" rx="3" fill="#111"/>
+    <circle cx="42" cy="16" r="4" fill="${a?'#F00':'#500'}">${a?'<animate attributeName="fill" values="#0044FF;#FF0000;#0044FF" dur="0.35s" repeatCount="indefinite"/>':''}</circle>
+    <circle cx="52" cy="16" r="4" fill="#222"/>
+    <circle cx="62" cy="16" r="4" fill="${a?'#00F':'#005'}">${a?'<animate attributeName="fill" values="#FF0000;#0044FF;#FF0000" dur="0.35s" repeatCount="indefinite"/>':''}</circle>
+    <text x="55" y="57" text-anchor="middle" font-size="6" font-weight="bold" fill="white" font-family="sans-serif">POLICE</text>
+   </svg>`},
+  {id:'ambulance',name:'Ambo',color:'#ECF0F1',sound:'NEE-NAW!',special:'siren',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 120 80" width="${80*s}" height="${53*s}">
+    <circle cx="24" cy="68" r="10" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 24 68;360 24 68" dur="0.6s" repeatCount="indefinite"/>':''}</circle><circle cx="24" cy="68" r="5" fill="#777"/>
+    <circle cx="92" cy="68" r="10" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 92 68;360 92 68" dur="0.6s" repeatCount="indefinite"/>':''}</circle><circle cx="92" cy="68" r="5" fill="#777"/>
+    <rect x="5" y="28" width="35" height="35" rx="5" fill="white"/><rect x="10" y="33" width="20" height="14" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <rect x="42" y="20" width="72" height="43" rx="5" fill="white"/>
+    <rect x="60" y="29" width="16" height="5" rx="1" fill="#E74C3C"/><rect x="65" y="24" width="6" height="15" rx="1" fill="#E74C3C"/>
+    <rect x="5" y="48" width="107" height="7" rx="1" fill="#E74C3C"/>
+    <rect x="90" y="29" width="16" height="12" rx="2" fill="#87CEEB" opacity="0.6"/>
+    <circle cx="20" cy="28" r="5" fill="${a?'#F00':'#900'}">${a?'<animate attributeName="fill" values="#FF0000;#FFFFFF;#FF0000" dur="0.6s" repeatCount="indefinite"/>':''}</circle>
+    <text x="78" y="45" text-anchor="middle" font-size="5.5" font-weight="bold" fill="#E74C3C" font-family="sans-serif">AMBULANCE</text>
+   </svg>`},
+  {id:'school-bus',name:'Bus',color:'#FFD700',sound:'HONK HONK!',special:'bus',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 150 80" width="${100*s}" height="${53*s}">
+    <circle cx="30" cy="68" r="10" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 30 68;360 30 68" dur="0.7s" repeatCount="indefinite"/>':''}</circle><circle cx="30" cy="68" r="5" fill="#777"/>
+    <circle cx="110" cy="68" r="10" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 110 68;360 110 68" dur="0.7s" repeatCount="indefinite"/>':''}</circle><circle cx="110" cy="68" r="5" fill="#777"/>
+    <rect x="5" y="20" width="135" height="45" rx="6" fill="#FFD700"/>
+    <rect x="5" y="42" width="135" height="6" fill="#000"/><rect x="5" y="52" width="135" height="6" fill="#000"/>
+    <rect x="12" y="26" width="16" height="13" rx="2" fill="${a?'#FFF9C4':'#87CEEB'}" opacity="0.9"/>
+    <rect x="34" y="26" width="16" height="13" rx="2" fill="${a?'#FFF9C4':'#87CEEB'}" opacity="0.9"/>
+    <rect x="56" y="26" width="16" height="13" rx="2" fill="${a?'#FFF9C4':'#87CEEB'}" opacity="0.9"/>
+    <rect x="78" y="26" width="16" height="13" rx="2" fill="${a?'#FFF9C4':'#87CEEB'}" opacity="0.9"/>
+    <rect x="100" y="26" width="16" height="13" rx="2" fill="${a?'#FFF9C4':'#87CEEB'}" opacity="0.9"/>
+    ${a?`<text x="20" y="37" text-anchor="middle" font-size="10">😊</text>
+    <text x="42" y="37" text-anchor="middle" font-size="10">😄</text>
+    <text x="64" y="37" text-anchor="middle" font-size="10">🤩</text>
+    <text x="86" y="37" text-anchor="middle" font-size="10">😆</text>
+    <text x="108" y="37" text-anchor="middle" font-size="10">😁</text>`:''}
+    <rect x="130" y="24" width="10" height="36" rx="3" fill="#E6BE00"/>
+    <rect x="132" y="29" width="6" height="4" rx="1" fill="#888"/><rect x="132" y="35" width="6" height="4" rx="1" fill="#888"/>
+    <text x="72" y="19" text-anchor="middle" font-size="8" font-weight="bold" fill="#000" font-family="sans-serif">SCHOOL BUS</text>
+    ${a?`<rect x="3" y="28" width="3" height="22" rx="1" fill="#FF0000"/>
+    <polygon points="3,28 0,33 0,47 3,51 6,47 6,33" fill="#FF0000"/>
+    <text x="3" y="42" text-anchor="middle" font-size="4.5" fill="white" font-weight="bold" font-family="sans-serif">STOP</text>`:''}
+   </svg>`},
+  {id:'monster-truck',name:'Monster',color:'#9B59B6',sound:'ROOAAR!',special:'jump',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 120 100" width="${80*s}" height="${67*s}">
+    <circle cx="24" cy="80" r="18" fill="#222" stroke="#444" stroke-width="3"/>
+    <circle cx="24" cy="80" r="9" fill="#555"/>
+    <circle cx="90" cy="80" r="18" fill="#222" stroke="#444" stroke-width="3"/>
+    <circle cx="90" cy="80" r="9" fill="#555"/>
+    <rect x="16" y="56" width="14" height="14" rx="2" fill="#777"/>
+    <rect x="82" y="56" width="14" height="14" rx="2" fill="#777"/>
+    <rect x="8" y="20" width="98" height="40" rx="10" fill="#9B59B6"/>
+    <rect x="16" y="26" width="24" height="18" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <rect x="50" y="26" width="20" height="18" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <rect x="80" y="26" width="20" height="18" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <rect x="100" y="8" width="5" height="22" rx="2" fill="#444"/>
+    <rect x="108" y="10" width="5" height="20" rx="2" fill="#444"/>
+    ${a?`<circle cx="102" cy="8" r="5" fill="rgba(80,80,80,0.6)"><animate attributeName="r" values="5;10;5" dur="0.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.6;0;0.6" dur="0.5s" repeatCount="indefinite"/></circle>`:``}
+   </svg>`},
+  {id:'race-car',name:'Race!',color:'#E74C3C',sound:'ZOOM!',special:'zoom',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 130 60" width="${87*s}" height="${40*s}">
+    <circle cx="28" cy="48" r="10" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 28 48;360 28 48" dur="0.3s" repeatCount="indefinite"/>':''}</circle><circle cx="28" cy="48" r="5" fill="#666"/>
+    <circle cx="98" cy="48" r="10" fill="#111">${a?'<animateTransform attributeName="transform" type="rotate" values="0 98 48;360 98 48" dur="0.3s" repeatCount="indefinite"/>':''}</circle><circle cx="98" cy="48" r="5" fill="#666"/>
+    <path d="M5 40 L20 18 L50 13 L80 13 L110 18 L125 34 L125 48 L5 48 Z" fill="#E74C3C"/>
+    <ellipse cx="63" cy="23" rx="23" ry="13" fill="#87CEEB" opacity="0.9"/>
+    <rect x="108" y="13" width="16" height="4" rx="1" fill="#222"/><rect x="115" y="13" width="3" height="14" rx="1" fill="#444"/>
+    <circle cx="35" cy="32" r="9" fill="white"/>
+    <text x="35" y="37" text-anchor="middle" font-size="10" font-weight="bold" fill="#E74C3C" font-family="sans-serif">7</text>
+    ${a?`<line x1="0" y1="30" x2="-30" y2="30" stroke="white" stroke-width="2" opacity="0.6"><animate attributeName="x2" values="-30;-50;-30" dur="0.25s" repeatCount="indefinite"/></line>
+    <line x1="0" y1="38" x2="-22" y2="38" stroke="white" stroke-width="1.5" opacity="0.4"><animate attributeName="x2" values="-22;-40;-22" dur="0.25s" repeatCount="indefinite"/></line>`:''}
+   </svg>`},
+  {id:'tow-truck',name:'Tow',color:'#E67E22',sound:'CLANK!',
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 130 90" width="${87*s}" height="${60*s}">
+    <circle cx="24" cy="74" r="11" fill="#222">${a?'<animateTransform attributeName="transform" type="rotate" values="0 24 74;360 24 74" dur="0.8s" repeatCount="indefinite"/>':''}</circle><circle cx="24" cy="74" r="5" fill="#777"/>
+    <circle cx="100" cy="74" r="11" fill="#222">${a?'<animateTransform attributeName="transform" type="rotate" values="0 100 74;360 100 74" dur="0.8s" repeatCount="indefinite"/>':''}</circle><circle cx="100" cy="74" r="5" fill="#777"/>
+    <rect x="5" y="40" width="40" height="30" rx="5" fill="#E67E22"/>
+    <rect x="10" y="45" width="22" height="14" rx="3" fill="#87CEEB" opacity="0.9"/>
+    <rect x="48" y="50" width="65" height="20" rx="3" fill="#CA6F1E"/>
+    <g transform-origin="88 48">${a?'<animateTransform attributeName="transform" type="rotate" values="0 88 48;-18 88 48;0 88 48" dur="3s" repeatCount="indefinite"/>':''}
+      <rect x="85" y="14" width="6" height="38" rx="2" fill="#7F8C8D"/>
+      <line x1="88" y1="17" x2="115" y2="40" stroke="#555" stroke-width="2"/>
+      <circle cx="115" cy="42" r="5" fill="#BDC3C7"/>
+    </g>
+   </svg>`},
+];
+
+// =================== BUILDINGS ===================
+const BUILDINGS=[
+  {id:'house',name:'House',color:'#E67E22',type:'building',
+   svg:(s=1,n=false)=>`<svg viewBox="0 0 80 80" width="${60*s}" height="${60*s}">
+    <rect x="10" y="35" width="60" height="42" rx="2" fill="#E67E22"/>
+    <polygon points="5,37 40,6 75,37" fill="#C0392B"/>
+    <rect x="29" y="50" width="16" height="27" rx="1" fill="#8B4513"/><circle cx="41" cy="63" r="2" fill="#FFD700"/>
+    <rect x="14" y="42" width="13" height="13" rx="1" fill="${n?'#FFE082':'#87CEEB'}"/>
+    <rect x="52" y="42" width="13" height="13" rx="1" fill="${n?'#FFE082':'#87CEEB'}"/>
+    <rect x="31" y="11" width="4" height="16" fill="#555"/>
+    ${n?'<ellipse cx="21" cy="49" rx="10" ry="14" fill="#FFD700" opacity="0.08"/>':''}
+    ${n?'<ellipse cx="59" cy="49" rx="10" ry="14" fill="#FFD700" opacity="0.08"/>':''}
+   </svg>`},
+  {id:'fire-station',name:'Fire HQ',color:'#CC0000',type:'building',
+   svg:(s=1,n=false)=>`<svg viewBox="0 0 90 85" width="${68*s}" height="${64*s}">
+    <rect x="5" y="20" width="80" height="62" rx="3" fill="#CC2200"/>
+    <rect x="5" y="20" width="80" height="8" rx="2" fill="white"/>
+    <rect x="8" y="45" width="28" height="35" rx="2" fill="#AA1100"/>
+    ${[45,51,57,63].map(y=>`<rect x="8" y="${y}" width="28" height="2" fill="#DDD"/>`).join('')}
+    <rect x="54" y="45" width="28" height="35" rx="2" fill="#AA1100"/>
+    ${[45,51,57,63].map(y=>`<rect x="54" y="${y}" width="28" height="2" fill="#DDD"/>`).join('')}
+    <rect x="38" y="27" width="14" height="14" rx="2" fill="${n?'#FFE082':'#87CEEB'}"/>
+    <rect x="20" y="28" width="15" height="8" rx="1" fill="#FFD700"/>
+    <text x="27" y="35" text-anchor="middle" font-size="5" font-weight="bold" fill="#CC0000" font-family="sans-serif">FIRE</text>
+    <rect x="43" y="2" width="3" height="20" fill="#777"/>
+    <polygon points="46,2 70,8 46,15" fill="#CC0000"/>
+   </svg>`},
+  {id:'police-station',name:'Police HQ',color:'#2980B9',type:'building',
+   svg:(s=1,n=false)=>`<svg viewBox="0 0 90 85" width="${68*s}" height="${64*s}">
+    <rect x="5" y="15" width="80" height="68" rx="3" fill="#2C3E50"/>
+    <rect x="12" y="15" width="8" height="68" rx="2" fill="#283747"/>
+    <rect x="35" y="15" width="8" height="68" rx="2" fill="#283747"/>
+    <rect x="58" y="15" width="8" height="68" rx="2" fill="#283747"/>
+    <rect x="70" y="15" width="8" height="68" rx="2" fill="#283747"/>
+    <rect x="5" y="10" width="80" height="10" rx="2" fill="#1A252F"/>
+    <rect x="5" y="40" width="80" height="10" fill="#2980B9"/>
+    <rect x="36" y="55" width="18" height="28" rx="3" fill="#1A252F"/>
+    <circle cx="50" cy="69" r="2" fill="#FFD700"/>
+    <rect x="12" y="22" width="16" height="14" rx="2" fill="${n?'#FFE082':'#87CEEB'}"/>
+    <rect x="62" y="22" width="16" height="14" rx="2" fill="${n?'#FFE082':'#87CEEB'}"/>
+    <rect x="20" y="42" width="50" height="6" rx="1" fill="white" opacity="0.9"/>
+    <text x="45" y="47" text-anchor="middle" font-size="4.5" font-weight="bold" fill="#2980B9" font-family="sans-serif">POLICE STATION</text>
+   </svg>`},
+  {id:'hospital',name:'Hospital',color:'#27AE60',type:'building',
+   svg:(s=1,n=false)=>`<svg viewBox="0 0 90 90" width="${68*s}" height="${68*s}">
+    <rect x="5" y="15" width="80" height="72" rx="3" fill="#ECF0F1" stroke="#BDC3C7" stroke-width="1"/>
+    <rect x="36" y="2" width="18" height="6" rx="1" fill="#E74C3C"/>
+    <rect x="41" y="-1" width="8" height="12" rx="1" fill="#E74C3C"/>
+    <rect x="12" y="22" width="14" height="12" rx="2" fill="${n?'#FFE082':'#87CEEB'}"/>
+    <rect x="32" y="22" width="14" height="12" rx="2" fill="${n?'#FFE082':'#87CEEB'}"/>
+    <rect x="54" y="22" width="14" height="12" rx="2" fill="${n?'#FFE082':'#87CEEB'}"/>
+    <rect x="34" y="42" width="22" height="6" rx="1" fill="#E74C3C"/>
+    <rect x="41" y="36" width="8" height="18" rx="1" fill="#E74C3C"/>
+    <rect x="33" y="65" width="24" height="22" rx="3" fill="#BDC3C7"/>
+    <rect x="37" y="68" width="8" height="17" rx="1" fill="#999"/>
+    <rect x="47" y="68" width="8" height="17" rx="1" fill="#999"/>
+    <rect x="10" y="55" width="18" height="8" rx="1" fill="#27AE60" opacity="0.8"/>
+    <text x="19" y="61" text-anchor="middle" font-size="4" fill="white" font-weight="bold" font-family="sans-serif">HOSP</text>
+   </svg>`},
+  {id:'tree',name:'Tree',color:'#27AE60',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 60 80" width="${45*s}" height="${60*s}">
+    <rect x="25" y="50" width="10" height="28" rx="3" fill="#6D4C1A"/>
+    <ellipse cx="30" cy="35" rx="25" ry="30" fill="#27AE60"/>
+    <ellipse cx="22" cy="28" rx="13" ry="15" fill="#2ECC71"/>
+    <ellipse cx="38" cy="30" rx="11" ry="13" fill="#1E8449"/>
+    <circle cx="18" cy="44" r="4" fill="#E74C3C"/><circle cx="40" cy="40" r="3" fill="#E74C3C"/><circle cx="30" cy="38" r="3" fill="#E74C3C"/>
+   </svg>`},
+  {id:'fence',name:'Fence',color:'#D4A04A',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 80 50" width="${60*s}" height="${38*s}">
+    <rect x="5" y="10" width="6" height="38" rx="1" fill="#C8A24A"/><rect x="25" y="10" width="6" height="38" rx="1" fill="#C8A24A"/>
+    <rect x="49" y="10" width="6" height="38" rx="1" fill="#C8A24A"/><rect x="69" y="10" width="6" height="38" rx="1" fill="#C8A24A"/>
+    <polygon points="3,12 8,3 13,12" fill="#C8A24A"/><polygon points="23,12 28,3 33,12" fill="#C8A24A"/>
+    <polygon points="47,12 52,3 57,12" fill="#C8A24A"/><polygon points="67,12 72,3 77,12" fill="#C8A24A"/>
+    <rect x="3" y="20" width="74" height="5" rx="1" fill="#B0892A"/><rect x="3" y="35" width="74" height="5" rx="1" fill="#B0892A"/>
+   </svg>`},
+  {id:'bridge',name:'Bridge',color:'#7F8C8D',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 100 55" width="${75*s}" height="${41*s}">
+    <rect x="0" y="20" width="100" height="12" rx="2" fill="#7F8C8D"/>
+    <rect x="0" y="15" width="100" height="6" rx="1" fill="#95A5A6"/>
+    <rect x="5" y="4" width="6" height="20" rx="1" fill="#E74C3C"/>
+    <rect x="89" y="4" width="6" height="20" rx="1" fill="#E74C3C"/>
+    <line x1="8" y1="4" x2="50" y2="15" stroke="#F1C40F" stroke-width="2"/>
+    <line x1="92" y1="4" x2="50" y2="15" stroke="#F1C40F" stroke-width="2"/>
+    <rect x="8" y="32" width="8" height="20" rx="1" fill="#5D6D7E"/>
+    <rect x="84" y="32" width="8" height="20" rx="1" fill="#5D6D7E"/>
+    <path d="M16 35 Q50 56 84 35" stroke="#5D6D7E" stroke-width="3" fill="none"/>
+   </svg>`},
+  {id:'flag',name:'Flag',color:'#E74C3C',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 50 70" width="${38*s}" height="${53*s}">
+    <rect x="8" y="5" width="4" height="62" rx="1" fill="#777"/>
+    <path d="M12 5 L46 16 L12 28 Z" fill="#E74C3C"><animateTransform attributeName="transform" type="translate" values="0 0;3 -1;0 0" dur="1.5s" repeatCount="indefinite"/></path>
+    <circle cx="10" cy="68" r="5" fill="#555"/>
+   </svg>`},
+  {id:'flower-bed',name:'Flowers',color:'#E91E8C',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 80 45" width="${60*s}" height="${34*s}">
+    <ellipse cx="40" cy="38" rx="38" ry="8" fill="#5D4037"/>
+    <circle cx="14" cy="26" r="7" fill="#FF69B4"/><circle cx="14" cy="26" r="3" fill="#FFD700"/>
+    <circle cx="30" cy="22" r="7" fill="#FF4444"/><circle cx="30" cy="22" r="3" fill="#FFD700"/>
+    <circle cx="48" cy="24" r="7" fill="#9B59B6"/><circle cx="48" cy="24" r="3" fill="#FFD700"/>
+    <circle cx="65" cy="26" r="7" fill="#3498DB"/><circle cx="65" cy="26" r="3" fill="#FFD700"/>
+    <line x1="14" y1="33" x2="14" y2="26" stroke="#27AE60" stroke-width="2"/>
+    <line x1="30" y1="33" x2="30" y2="22" stroke="#27AE60" stroke-width="2"/>
+    <line x1="48" y1="33" x2="48" y2="24" stroke="#27AE60" stroke-width="2"/>
+    <line x1="65" y1="33" x2="65" y2="26" stroke="#27AE60" stroke-width="2"/>
+   </svg>`},
+  {id:'pond',name:'Pond',color:'#3498DB',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 80 45" width="${60*s}" height="${34*s}">
+    <ellipse cx="40" cy="28" rx="38" ry="18" fill="#1A5276" opacity="0.7"/>
+    <ellipse cx="40" cy="28" rx="30" ry="13" fill="#2E86C1" opacity="0.8"/>
+    <ellipse cx="35" cy="25" rx="12" ry="5" fill="#5DADE2" opacity="0.5"/>
+    <ellipse cx="22" cy="38" rx="8" ry="3" fill="#27AE60"/>
+    <ellipse cx="58" cy="37" rx="6" ry="3" fill="#27AE60"/>
+   </svg>`},
+  {id:'street-light',name:'Light',color:'#F1C40F',type:'building',
+   svg:(s=1,n=false)=>`<svg viewBox="0 0 30 80" width="${22*s}" height="${60*s}">
+    <rect x="12" y="20" width="6" height="58" rx="2" fill="#444"/>
+    <circle cx="15" cy="78" r="7" fill="#555"/>
+    <rect x="4" y="10" width="22" height="12" rx="4" fill="#333"/>
+    <rect x="8" y="14" width="14" height="5" rx="2" fill="${n?'#FFD700':'#888'}"/>
+    ${n?'<ellipse cx="15" cy="35" rx="20" ry="28" fill="#FFD700" opacity="0.12"/>':''}
+   </svg>`},
+];
+
+// =================== ZOO ANIMALS ===================
+const ANIMALS=[
+  {id:'lion',name:'Lion',color:'#E8A020',sound:'ROAAR! 🦁',emoji:'🦁',walks:true,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 100 80" width="${70*s}" height="${56*s}">
+    <ellipse cx="42" cy="38" rx="28" ry="26" fill="#C17F24"/>
+    <ellipse cx="68" cy="52" rx="28" ry="18" fill="#D4A04A"/>
+    <ellipse cx="40" cy="38" rx="22" ry="20" fill="#E8B84B"/>
+    <circle cx="25" cy="20" r="7" fill="#C17F24"/><circle cx="25" cy="20" r="4" fill="#E8A020"/>
+    <circle cx="55" cy="18" r="7" fill="#C17F24"/><circle cx="55" cy="18" r="4" fill="#E8A020"/>
+    <circle cx="32" cy="33" r="5" fill="#2C1810"/><circle cx="32" cy="33" r="2.5" fill="#8B4513"/><circle cx="33" cy="32" r="1" fill="white"/>
+    <circle cx="50" cy="33" r="5" fill="#2C1810"/><circle cx="50" cy="33" r="2.5" fill="#8B4513"/><circle cx="51" cy="32" r="1" fill="white"/>
+    <ellipse cx="41" cy="44" rx="8" ry="5" fill="#C17F24"/><ellipse cx="41" cy="44" rx="5" ry="3" fill="#A0522D"/>
+    <circle cx="38" cy="43" r="1.5" fill="#333"/><circle cx="44" cy="43" r="1.5" fill="#333"/>
+    <line x1="22" y1="45" x2="35" y2="44" stroke="#EEE" stroke-width="1" opacity="0.8"/>
+    <line x1="47" y1="44" x2="60" y2="45" stroke="#EEE" stroke-width="1" opacity="0.8"/>
+    <path d="M96 46 Q112 30 106 18 Q100 14 97 22" stroke="#C17F24" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="97" cy="22" rx="6" ry="8" fill="#8B5E20"/>
+    <rect x="50" y="64" width="8" height="14" rx="3" fill="#D4A04A"/>
+    <rect x="62" y="64" width="8" height="14" rx="3" fill="#D4A04A"/>
+    <rect x="74" y="64" width="8" height="14" rx="3" fill="#D4A04A"/>
+    <rect x="86" y="64" width="8" height="14" rx="3" fill="#D4A04A"/>
+    ${a?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="0.5s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'elephant',name:'Elephant',color:'#607D8B',sound:'TRUMPET! 🐘',emoji:'🐘',walks:true,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 110 90" width="${77*s}" height="${63*s}">
+    <ellipse cx="65" cy="58" rx="40" ry="28" fill="#78909C"/>
+    <ellipse cx="28" cy="45" rx="25" ry="22" fill="#90A4AE"/>
+    <ellipse cx="12" cy="42" rx="14" ry="20" fill="#78909C"/><ellipse cx="12" cy="42" rx="10" ry="15" fill="#FFCDD2" opacity="0.5"/>
+    <path d="M20 58 Q8 72 14 84 Q18 90 22 83 Q22 72 28 65" stroke="#78909C" stroke-width="12" fill="none" stroke-linecap="round">${a?'<animateTransform attributeName="transform" type="rotate" values="0 20 58;12 20 58;0 20 58;-6 20 58;0 20 58" dur="2.5s" repeatCount="indefinite"/>':''}</path>
+    <circle cx="22" cy="36" r="5" fill="#1A237E"/><circle cx="22" cy="36" r="2.5" fill="#111"/><circle cx="23" cy="35" r="1" fill="white"/>
+    <path d="M25 55 Q17 63 22 70" stroke="#FFFDE7" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="32" y="78" width="14" height="12" rx="4" fill="#607D8B"/>
+    <rect x="50" y="78" width="14" height="12" rx="4" fill="#607D8B"/>
+    <rect x="68" y="78" width="14" height="12" rx="4" fill="#607D8B"/>
+    <rect x="85" y="78" width="14" height="12" rx="4" fill="#607D8B"/>
+    <path d="M104 50 Q118 44 114 56" stroke="#607D8B" stroke-width="4" fill="none"/>
+    <circle cx="114" cy="57" r="4" fill="#546E7A"/>
+    ${a?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="0.7s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'giraffe',name:'Giraffe',color:'#F5A623',sound:'MUNCH! 🦒',emoji:'🦒',walks:true,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 70 125" width="${49*s}" height="${88*s}">
+    <ellipse cx="38" cy="92" rx="24" ry="20" fill="#F5A623"/>
+    <rect x="28" y="28" width="18" height="65" rx="9" fill="#F5A623"/>
+    <ellipse cx="33" cy="42" rx="5" ry="7" fill="#C17F24" opacity="0.75"/>
+    <ellipse cx="42" cy="58" rx="4" ry="7" fill="#C17F24" opacity="0.75"/>
+    <ellipse cx="32" cy="74" rx="5" ry="7" fill="#C17F24" opacity="0.75"/>
+    <ellipse cx="44" cy="85" rx="6" ry="5" fill="#C17F24" opacity="0.75"/>
+    <ellipse cx="25" cy="92" rx="5" ry="4" fill="#C17F24" opacity="0.75"/>
+    <ellipse cx="36" cy="18" rx="14" ry="12" fill="#F5C842"/>
+    <rect x="28" y="4" width="5" height="11" rx="2" fill="#C17F24"/><circle cx="30" cy="4" r="3.5" fill="#8B6914"/>
+    <rect x="40" y="5" width="5" height="10" rx="2" fill="#C17F24"/><circle cx="42" cy="5" r="3.5" fill="#8B6914"/>
+    <circle cx="30" cy="16" r="4" fill="#2C1810"/><circle cx="31" cy="15" r="1.5" fill="white"/>
+    <circle cx="44" cy="16" r="4" fill="#2C1810"/><circle cx="45" cy="15" r="1.5" fill="white"/>
+    <ellipse cx="33" cy="24" rx="2" ry="1.5" fill="#C17F24"/>
+    <ellipse cx="40" cy="24" rx="2" ry="1.5" fill="#C17F24"/>
+    <rect x="20" y="107" width="9" height="16" rx="3" fill="#E8903A"/>
+    <rect x="32" y="107" width="9" height="16" rx="3" fill="#E8903A"/>
+    <rect x="44" y="107" width="9" height="16" rx="3" fill="#E8903A"/>
+    <rect x="55" y="107" width="9" height="16" rx="3" fill="#E8903A"/>
+    ${a?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="0.9s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'zebra',name:'Zebra',color:'#424242',sound:'NEE-HEE! 🦓',emoji:'🦓',walks:true,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 110 80" width="${77*s}" height="${56*s}">
+    <ellipse cx="65" cy="52" rx="38" ry="22" fill="white"/>
+    <ellipse cx="48" cy="50" rx="4" ry="18" fill="#222" opacity="0.85"/>
+    <ellipse cx="60" cy="48" rx="4" ry="20" fill="#222" opacity="0.85"/>
+    <ellipse cx="73" cy="50" rx="3.5" ry="18" fill="#222" opacity="0.85"/>
+    <ellipse cx="84" cy="52" rx="3" ry="15" fill="#222" opacity="0.85"/>
+    <ellipse cx="93" cy="55" rx="3" ry="10" fill="#222" opacity="0.75"/>
+    <rect x="21" y="23" width="16" height="32" rx="7" fill="white"/>
+    <rect x="23" y="27" width="4" height="24" fill="#222" opacity="0.8"/>
+    <ellipse cx="22" cy="22" rx="18" ry="14" fill="white"/>
+    <ellipse cx="10" cy="26" rx="8" ry="7" fill="#EEE"/>
+    <ellipse cx="8" cy="28" rx="3" ry="2" fill="#AAA"/><ellipse cx="13" cy="28" rx="3" ry="2" fill="#AAA"/>
+    <ellipse cx="18" cy="16" rx="3" ry="10" fill="#222" opacity="0.8"/>
+    <rect x="19" y="7" width="7" height="20" rx="2" fill="#222"/>
+    <circle cx="26" cy="18" r="4" fill="#111"/><circle cx="27" cy="17" r="1.5" fill="white"/>
+    <ellipse cx="15" cy="8" rx="5" ry="8" fill="white"/><ellipse cx="15" cy="8" rx="3" ry="5" fill="#FFC0CB" opacity="0.6"/>
+    <ellipse cx="27" cy="7" rx="5" ry="8" fill="white"/><ellipse cx="27" cy="7" rx="3" ry="5" fill="#FFC0CB" opacity="0.6"/>
+    <rect x="37" y="68" width="9" height="12" rx="2" fill="white"/><rect x="39" y="68" width="3" height="12" fill="#222"/>
+    <rect x="52" y="68" width="9" height="12" rx="2" fill="white"/><rect x="54" y="68" width="3" height="12" fill="#222"/>
+    <rect x="68" y="68" width="9" height="12" rx="2" fill="white"/><rect x="70" y="68" width="3" height="12" fill="#222"/>
+    <rect x="82" y="68" width="9" height="12" rx="2" fill="white"/><rect x="84" y="68" width="3" height="12" fill="#222"/>
+    <path d="M103 44 Q117 38 113 53" stroke="#222" stroke-width="5" fill="none"/>
+    ${a?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="0.6s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'penguin',name:'Penguin',color:'#1565C0',sound:'SQUEAK! 🐧',emoji:'🐧',walks:false,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 60 80" width="${42*s}" height="${56*s}">
+    <ellipse cx="30" cy="52" rx="22" ry="25" fill="#1A237E"/>
+    <ellipse cx="30" cy="55" rx="14" ry="18" fill="white"/>
+    <ellipse cx="30" cy="22" rx="16" ry="15" fill="#1A237E"/>
+    <ellipse cx="30" cy="25" rx="10" ry="9" fill="white"/>
+    <path d="M26 30 L34 30 L30 39 Z" fill="#FF8C00"/>
+    <circle cx="24" cy="20" r="5" fill="white"/><circle cx="24" cy="20" r="3" fill="#111"/><circle cx="25" cy="19" r="1" fill="white"/>
+    <circle cx="36" cy="20" r="5" fill="white"/><circle cx="36" cy="20" r="3" fill="#111"/><circle cx="37" cy="19" r="1" fill="white"/>
+    <ellipse cx="10" cy="50" rx="7" ry="19" fill="#1A237E" transform="rotate(-14,10,50)"/>
+    <ellipse cx="50" cy="50" rx="7" ry="19" fill="#1A237E" transform="rotate(14,50,50)"/>
+    <ellipse cx="23" cy="76" rx="8" ry="4" fill="#FF8C00"/>
+    <ellipse cx="37" cy="76" rx="8" ry="4" fill="#FF8C00"/>
+    ${a?'<animateTransform attributeName="transform" type="rotate" values="-8 30 60;8 30 60;-8 30 60" dur="0.5s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'monkey',name:'Monkey',color:'#795548',sound:'OOH OOH! 🐒',emoji:'🐒',walks:false,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 80 90" width="${56*s}" height="${63*s}">
+    <path d="M58 70 Q76 60 79 44 Q81 28 72 30" stroke="#795548" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="40" cy="62" rx="22" ry="22" fill="#8D6E63"/>
+    <ellipse cx="40" cy="66" rx="13" ry="14" fill="#BCAAA4"/>
+    <ellipse cx="16" cy="58" rx="8" ry="21" fill="#795548" transform="rotate(-20,16,58)"/>
+    <ellipse cx="64" cy="58" rx="8" ry="21" fill="#795548" transform="rotate(20,64,58)"/>
+    <ellipse cx="40" cy="32" rx="20" ry="18" fill="#8D6E63"/>
+    <circle cx="20" cy="30" r="10" fill="#795548"/><circle cx="20" cy="30" r="6" fill="#FFCCBC"/>
+    <circle cx="60" cy="30" r="10" fill="#795548"/><circle cx="60" cy="30" r="6" fill="#FFCCBC"/>
+    <ellipse cx="40" cy="38" rx="12" ry="9" fill="#BCAAA4"/>
+    <circle cx="36" cy="37" r="2" fill="#A1887F"/><circle cx="44" cy="37" r="2" fill="#A1887F"/>
+    <circle cx="32" cy="28" r="5" fill="#111"/><circle cx="33" cy="27" r="2" fill="white"/>
+    <circle cx="48" cy="28" r="5" fill="#111"/><circle cx="49" cy="27" r="2" fill="white"/>
+    <path d="M33 42 Q40 49 47 42" stroke="#795548" stroke-width="2" fill="none"/>
+    <ellipse cx="30" cy="84" rx="9" ry="6" fill="#795548"/>
+    <ellipse cx="50" cy="84" rx="9" ry="6" fill="#795548"/>
+    ${a?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0" dur="0.45s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'hippo',name:'Hippo',color:'#7986CB',sound:'SPLASH! 🦛',emoji:'🦛',walks:true,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 120 80" width="${84*s}" height="${56*s}">
+    <ellipse cx="65" cy="55" rx="48" ry="28" fill="#78909C"/>
+    <ellipse cx="22" cy="46" rx="26" ry="20" fill="#90A4AE"/>
+    <ellipse cx="14" cy="34" rx="7" ry="5" fill="#78909C"/>
+    <circle cx="11" cy="33" r="3.5" fill="#546E7A"/><circle cx="17" cy="33" r="3.5" fill="#546E7A"/>
+    <ellipse cx="22" cy="56" rx="22" ry="10" fill="#607D8B"/>
+    <circle cx="15" cy="40" r="6" fill="#ECEFF1"/><circle cx="15" cy="40" r="3" fill="#111"/><circle cx="16" cy="39" r="1" fill="white"/>
+    <circle cx="30" cy="38" r="6" fill="#ECEFF1"/><circle cx="30" cy="38" r="3" fill="#111"/><circle cx="31" cy="37" r="1" fill="white"/>
+    <circle cx="10" cy="26" r="7" fill="#78909C"/><circle cx="10" cy="26" r="4" fill="#FFB3C1" opacity="0.6"/>
+    <path d="M12 57 Q7 64 14 67" stroke="#FFFDE7" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="24" y="72" width="14" height="8" rx="4" fill="#607D8B"/>
+    <rect x="42" y="72" width="14" height="8" rx="4" fill="#607D8B"/>
+    <rect x="60" y="72" width="14" height="8" rx="4" fill="#607D8B"/>
+    <rect x="78" y="72" width="14" height="8" rx="4" fill="#607D8B"/>
+    <path d="M112 46 Q125 40 121 53" stroke="#607D8B" stroke-width="4" fill="none"/>
+    ${a?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="0.7s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'tiger',name:'Tiger',color:'#EF6C00',sound:'GROWL! 🐯',emoji:'🐯',walks:true,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 110 80" width="${77*s}" height="${56*s}">
+    <ellipse cx="68" cy="54" rx="36" ry="22" fill="#EF6C00"/>
+    <ellipse cx="54" cy="52" rx="4" ry="16" fill="#222" opacity="0.7"/>
+    <ellipse cx="65" cy="50" rx="3" ry="18" fill="#222" opacity="0.7"/>
+    <ellipse cx="76" cy="52" rx="4" ry="16" fill="#222" opacity="0.7"/>
+    <ellipse cx="87" cy="55" rx="3" ry="12" fill="#222" opacity="0.7"/>
+    <ellipse cx="28" cy="40" rx="24" ry="20" fill="#EF8C00"/>
+    <ellipse cx="18" cy="46" rx="8" ry="6" fill="#FFF8E1" opacity="0.9"/>
+    <ellipse cx="38" cy="46" rx="8" ry="6" fill="#FFF8E1" opacity="0.9"/>
+    <line x1="15" y1="30" x2="20" y2="44" stroke="#222" stroke-width="2.5" opacity="0.65"/>
+    <line x1="23" y1="26" x2="26" y2="38" stroke="#222" stroke-width="2" opacity="0.65"/>
+    <line x1="38" y1="26" x2="35" y2="38" stroke="#222" stroke-width="2" opacity="0.65"/>
+    <line x1="44" y1="30" x2="39" y2="44" stroke="#222" stroke-width="2.5" opacity="0.65"/>
+    <circle cx="12" cy="22" r="8" fill="#EF6C00"/><circle cx="12" cy="22" r="4" fill="#FFB74D"/>
+    <circle cx="44" cy="20" r="8" fill="#EF6C00"/><circle cx="44" cy="20" r="4" fill="#FFB74D"/>
+    <ellipse cx="28" cy="44" rx="7" ry="5" fill="#EF6C00"/>
+    <ellipse cx="28" cy="44" rx="5" ry="3" fill="#BF360C"/>
+    <path d="M24 47 Q28 53 32 47" stroke="#BF360C" stroke-width="1.5" fill="none"/>
+    <ellipse cx="20" cy="36" rx="6" ry="5" fill="#F9A825"/><ellipse cx="20" cy="36" rx="3" ry="4" fill="#111"/><circle cx="21" cy="35" r="1.2" fill="white"/>
+    <ellipse cx="36" cy="36" rx="6" ry="5" fill="#F9A825"/><ellipse cx="36" cy="36" rx="3" ry="4" fill="#111"/><circle cx="37" cy="35" r="1.2" fill="white"/>
+    <line x1="4" y1="44" x2="17" y2="46" stroke="#FFF8E1" stroke-width="1" opacity="0.9"/>
+    <line x1="40" y1="46" x2="52" y2="44" stroke="#FFF8E1" stroke-width="1" opacity="0.9"/>
+    <rect x="42" y="68" width="9" height="12" rx="3" fill="#EF6C00"/>
+    <rect x="55" y="68" width="9" height="12" rx="3" fill="#EF6C00"/>
+    <rect x="70" y="68" width="9" height="12" rx="3" fill="#EF6C00"/>
+    <rect x="83" y="68" width="9" height="12" rx="3" fill="#EF6C00"/>
+    <path d="M104 46 Q119 35 116 53" stroke="#EF6C00" stroke-width="5" fill="none"/>
+    <circle cx="116" cy="54" r="4" fill="#BF360C"/>
+    ${a?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="0.5s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'flamingo',name:'Flamingo',color:'#F48FB1',sound:'SQUAWK! 🦩',emoji:'🦩',walks:false,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 70 105" width="${49*s}" height="${74*s}">
+    <rect x="31" y="73" width="5" height="30" rx="2" fill="#F8BBD9"/>
+    <rect x="38" y="79" width="5" height="24" rx="2" fill="#F8BBD9"/>
+    <path d="M27 100 L36 97 L45 100" stroke="#F48FB1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M35 100 L44 97 L51 100" stroke="#F48FB1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="40" cy="58" rx="22" ry="18" fill="#F48FB1"/>
+    <ellipse cx="52" cy="54" rx="14" ry="10" fill="#F06292" transform="rotate(22,52,54)"/>
+    <ellipse cx="52" cy="70" rx="8" ry="5" fill="#F06292" transform="rotate(15,52,70)"/>
+    <path d="M36 42 Q18 27 29 11 Q37 0 44 7" stroke="#F8BBD9" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <ellipse cx="44" cy="8" rx="11" ry="9" fill="#F8BBD9"/>
+    <path d="M53 11 Q62 15 60 22 Q57 26 51 21" fill="#FF7043"/>
+    <path d="M57 20 Q60 24 53 22" fill="#333" opacity="0.4"/>
+    <circle cx="46" cy="6" r="4.5" fill="#FFEB3B"/><circle cx="46" cy="6" r="2.5" fill="#111"/><circle cx="47" cy="5" r="0.9" fill="white"/>
+    ${a?'<animateTransform attributeName="transform" type="rotate" values="0 40 58;6 40 58;0 40 58;-5 40 58;0 40 58" dur="1.6s" repeatCount="indefinite"/>':''}
+   </svg>`},
+  {id:'parrot',name:'Parrot',color:'#4CAF50',sound:'HELLO! 🦜',emoji:'🦜',walks:false,
+   svg:(s=1,a=false)=>`<svg viewBox="0 0 60 80" width="${42*s}" height="${56*s}">
+    <ellipse cx="22" cy="68" rx="5" ry="14" fill="#1565C0" transform="rotate(-15,22,68)"/>
+    <ellipse cx="30" cy="72" rx="5" ry="17" fill="#1976D2"/>
+    <ellipse cx="38" cy="68" rx="5" ry="14" fill="#1565C0" transform="rotate(15,38,68)"/>
+    <ellipse cx="30" cy="50" rx="18" ry="22" fill="#4CAF50"/>
+    <ellipse cx="46" cy="48" rx="11" ry="19" fill="#388E3C" transform="rotate(16,46,48)"/>
+    <ellipse cx="28" cy="54" rx="11" ry="13" fill="#FFCC02"/>
+    <circle cx="30" cy="22" r="16" fill="#4CAF50"/>
+    <ellipse cx="30" cy="9" rx="11" ry="8" fill="#D32F2F"/>
+    <path d="M18 26 Q11 31 18 37 Q24 33 22 26 Z" fill="#FF8C00"/>
+    <circle cx="22" cy="20" r="6" fill="#FFEB3B"/><circle cx="22" cy="20" r="3.5" fill="#111"/><circle cx="23" cy="19" r="1.2" fill="white"/>
+    <circle cx="38" cy="20" r="6" fill="#FFEB3B"/><circle cx="38" cy="20" r="3.5" fill="#111"/><circle cx="39" cy="19" r="1.2" fill="white"/>
+    <path d="M22 68 L18 77 L26 77" stroke="#FF8C00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M36 68 L32 77 L40 77" stroke="#FF8C00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${a?'<animateTransform attributeName="transform" type="rotate" values="-12 30 50;12 30 50;-12 30 50" dur="0.6s" repeatCount="indefinite"/>':''}
+   </svg>`},
+];
+
+// =================== ZOO BUILDINGS ===================
+const ZOO_BUILDINGS=[
+  {id:'zoo-gate',name:'Zoo Gate',color:'#2E7D32',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 90 80" width="${68*s}" height="${60*s}">
+    <rect x="4" y="10" width="14" height="68" rx="3" fill="#2E7D32"/>
+    <rect x="72" y="10" width="14" height="68" rx="3" fill="#2E7D32"/>
+    <rect x="4" y="8" width="14" height="6" rx="2" fill="#1B5E20"/>
+    <rect x="72" y="8" width="14" height="6" rx="2" fill="#1B5E20"/>
+    <path d="M18 35 Q45 4 72 35" stroke="#1B5E20" stroke-width="9" fill="none"/>
+    <path d="M18 35 Q45 8 72 35" stroke="#43A047" stroke-width="4" fill="none"/>
+    <rect x="22" y="36" width="5" height="42" rx="2.5" fill="#43A047"/>
+    <rect x="32" y="36" width="5" height="42" rx="2.5" fill="#43A047"/>
+    <rect x="42" y="36" width="5" height="42" rx="2.5" fill="#43A047"/>
+    <rect x="52" y="36" width="5" height="42" rx="2.5" fill="#43A047"/>
+    <rect x="62" y="36" width="5" height="42" rx="2.5" fill="#43A047"/>
+    <rect x="22" y="14" width="46" height="17" rx="4" fill="#FFD700"/>
+    <text x="45" y="26" text-anchor="middle" font-size="9" font-weight="bold" fill="#1B5E20" font-family="sans-serif">ZOO</text>
+    <text x="22" y="26" font-size="9">🐾</text><text x="62" y="26" font-size="9">🐾</text>
+   </svg>`},
+  {id:'zoo-enclosure',name:'Enclosure',color:'#8D6E63',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 90 55" width="${68*s}" height="${41*s}">
+    <rect x="2" y="14" width="86" height="38" rx="3" fill="#A1887F" opacity="0.4" stroke="#6D4C41" stroke-width="2"/>
+    <rect x="2" y="14" width="86" height="7" rx="1" fill="#5D4037"/>
+    <line x1="20" y1="14" x2="20" y2="52" stroke="#6D4C41" stroke-width="3"/>
+    <line x1="38" y1="14" x2="38" y2="52" stroke="#6D4C41" stroke-width="3"/>
+    <line x1="56" y1="14" x2="56" y2="52" stroke="#6D4C41" stroke-width="3"/>
+    <line x1="74" y1="14" x2="74" y2="52" stroke="#6D4C41" stroke-width="3"/>
+    <rect x="2" y="7" width="86" height="4" rx="1" fill="#4E342E"/>
+    <text x="44" y="10" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#3E2723" font-family="sans-serif">ENCLOSURE</text>
+   </svg>`},
+  {id:'zoo-waterfall',name:'Waterfall',color:'#0288D1',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 80 60" width="${60*s}" height="${45*s}">
+    <rect x="4" y="4" width="72" height="10" rx="4" fill="#0D47A1"/>
+    <rect x="8" y="12" width="64" height="36" rx="3" fill="#1565C0" opacity="0.35"/>
+    <path d="M14 14 Q18 32 16 48" stroke="#4FC3F7" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.95"><animate attributeName="d" values="M14 14 Q18 32 16 48;M14 14 Q22 30 15 48;M14 14 Q18 32 16 48" dur="1s" repeatCount="indefinite"/></path>
+    <path d="M28 12 Q32 30 29 48" stroke="#81D4FA" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.85"><animate attributeName="d" values="M28 12 Q32 30 29 48;M28 12 Q36 28 28 48;M28 12 Q32 30 29 48" dur="0.85s" repeatCount="indefinite"/></path>
+    <path d="M44 11 Q48 29 46 48" stroke="#4FC3F7" stroke-width="5" stroke-linecap="round" fill="none"><animate attributeName="d" values="M44 11 Q48 29 46 48;M44 11 Q52 27 45 48;M44 11 Q48 29 46 48" dur="1.1s" repeatCount="indefinite"/></path>
+    <path d="M60 12 Q64 30 62 48" stroke="#B3E5FC" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"><animate attributeName="d" values="M60 12 Q64 30 62 48;M60 12 Q68 28 61 48;M60 12 Q64 30 62 48" dur="0.95s" repeatCount="indefinite"/></path>
+    <ellipse cx="40" cy="50" rx="34" ry="9" fill="#29B6F6" opacity="0.7"/>
+    <ellipse cx="32" cy="51" rx="10" ry="4" fill="#81D4FA" opacity="0.5"/>
+   </svg>`},
+  {id:'zoo-sign',name:'Zoo Sign',color:'#FF8F00',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 80 72" width="${60*s}" height="${54*s}">
+    <rect x="36" y="42" width="8" height="28" rx="2" fill="#5D4037"/>
+    <rect x="8" y="4" width="64" height="40" rx="7" fill="#E65100"/>
+    <rect x="12" y="8" width="56" height="32" rx="5" fill="#FFA000"/>
+    <text x="40" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#BF360C" font-family="sans-serif">ZOO</text>
+    <text x="18" y="22" font-size="13">🦁</text><text x="52" y="22" font-size="13">🐘</text>
+    <text x="18" y="38" font-size="11">🦒</text><text x="52" y="38" font-size="11">🦓</text>
+   </svg>`},
+  {id:'zoo-pool',name:'Animal Pool',color:'#00ACC1',type:'building',
+   svg:(s=1)=>`<svg viewBox="0 0 90 50" width="${68*s}" height="${38*s}">
+    <ellipse cx="45" cy="28" rx="40" ry="21" fill="#006064" opacity="0.8"/>
+    <ellipse cx="45" cy="26" rx="34" ry="16" fill="#0097A7" opacity="0.85"/>
+    <ellipse cx="38" cy="22" rx="16" ry="6" fill="#80DEEA" opacity="0.5"/>
+    <ellipse cx="28" cy="42" rx="11" ry="4" fill="#26C6DA" opacity="0.5"/>
+    <ellipse cx="62" cy="41" rx="9" ry="3" fill="#26C6DA" opacity="0.5"/>
+    <ellipse cx="55" cy="18" rx="7" ry="3" fill="#E0F7FA" opacity="0.4"/>
+    <text x="45" y="31" text-anchor="middle" font-size="9" fill="white" font-weight="bold" font-family="sans-serif" opacity="0.95">POOL</text>
+   </svg>`},
+];
+
+// =================== TOOLS ===================
+const TOOLS=[
+  {id:'place',name:'Place',icon:'🏗️',color:'#FF8C00'},
+  {id:'move',name:'Move',icon:'✋',color:'#3498DB'},
+  {id:'road',name:'Road',icon:'🛣️',color:'#888'},
+  {id:'dig',name:'Dig',icon:'⛏️',color:'#8B4513'},
+  {id:'smash',name:'Smash',icon:'💥',color:'#E74C3C'},
+  {id:'weather',name:'Sky',icon:'🌤️',color:'#5DADE2'},
+];
+
+// =================== MISSIONS ===================
+const MISSIONS=[
+  {id:1,text:'🏗️ Place 2 vehicles!',icon:'🚜',check:s=>s.veh.length>=2,reward:'⭐',pts:20},
+  {id:2,text:'🛣️ Build your first road!',icon:'🛣️',check:s=>s.roads.length>=1,reward:'🏆',pts:30},
+  {id:3,text:'🏠 Build a house!',icon:'🏠',check:s=>s.bld.some(b=>b.id==='house'),reward:'🏡',pts:40},
+  {id:4,text:'⛏️ Dig 2 holes!',icon:'🕳️',check:s=>s.holes.length>=2,reward:'🏅',pts:30},
+  {id:5,text:'🌳 Plant 2 trees!',icon:'🌳',check:s=>s.bld.filter(b=>b.id==='tree').length>=2,reward:'🌲',pts:30},
+  {id:6,text:'💥 Smash a rock!',icon:'💎',check:s=>s.rocksSmashed>=1,reward:'💪',pts:40},
+  {id:7,text:'🚒 Place the Fire Truck!',icon:'🚒',check:s=>s.veh.some(v=>v.id==='fire-truck'),reward:'🦸',pts:30},
+  {id:8,text:'💧 Tap the fire truck — SPRAY WATER!',icon:'💧',check:s=>s.waterSprayed>=1,reward:'🌊',pts:40},
+  {id:9,text:'🏠🚧 Build a house AND a fence!',icon:'🏘️',check:s=>s.bld.some(b=>b.id==='house')&&s.bld.some(b=>b.id==='fence'),reward:'🎖️',pts:50},
+  {id:10,text:'🚁 Place the helicopter!',icon:'🚁',check:s=>s.veh.some(v=>v.id==='helicopter'),reward:'✈️',pts:40},
+  {id:11,text:'🌺 Plant some flowers!',icon:'🌸',check:s=>s.bld.some(b=>b.id==='flower-bed'),reward:'🌟',pts:30},
+  {id:12,text:'🌉 Build a bridge!',icon:'🌉',check:s=>s.bld.some(b=>b.id==='bridge'),reward:'👷',pts:40},
+  {id:13,text:'🚔 Place the police car!',icon:'🚔',check:s=>s.veh.some(v=>v.id==='police-car'),reward:'🚨',pts:30},
+  {id:14,text:'💥 Smash 3 rocks!',icon:'🔨',check:s=>s.rocksSmashed>=3,reward:'💎',pts:50},
+  {id:15,text:'🌙 Make it night time!',icon:'🌙',check:s=>s.timeOfDay==='night',reward:'⭐',pts:30},
+  {id:16,text:'🏙️ Build 2 houses + a road!',icon:'🏙️',check:s=>s.bld.filter(b=>b.id==='house').length>=2&&s.roads.length>=1,reward:'🎉',pts:60},
+  {id:17,text:'🌧️ Make it rain!',icon:'🌧️',check:s=>s.weather==='rain',reward:'☔',pts:30},
+  {id:18,text:'🚑 Place the ambulance!',icon:'🚑',check:s=>s.veh.some(v=>v.id==='ambulance'),reward:'🏥',pts:30},
+  {id:19,text:'🚌 Place the school bus!',icon:'🚌',check:s=>s.veh.some(v=>v.id==='school-bus'),reward:'📚',pts:30},
+  {id:20,text:'🔥 Put out a fire!',icon:'🧯',check:s=>s.firesExtinguished>=1,reward:'🦸',pts:80},
+  {id:21,text:'👹 MONSTER TRUCK TIME!',icon:'🚛',check:s=>s.veh.some(v=>v.id==='monster-truck'),reward:'💪',pts:40},
+  {id:22,text:'🏎️ Place the race car!',icon:'🏎️',check:s=>s.veh.some(v=>v.id==='race-car'),reward:'🏁',pts:40},
+  {id:23,text:'💡 Street light + night = magic!',icon:'💡',check:s=>s.bld.some(b=>b.id==='street-light')&&s.timeOfDay==='night',reward:'💡',pts:40},
+  {id:24,text:'🏆 Place 10 things total!',icon:'🏆',check:s=>(s.veh.length+s.bld.length)>=10,reward:'👑',pts:100},
+  // Zoo missions
+  {id:25,text:'🦁 Welcome your first Zoo animal!',icon:'🦁',check:s=>s.ani.length>=1,reward:'🌟',pts:30},
+  {id:26,text:'🦒 Place the Giraffe!',icon:'🦒',check:s=>s.ani.some(a=>a.id==='giraffe'),reward:'🦒',pts:40},
+  {id:27,text:'🐘 Place the Elephant!',icon:'🐘',check:s=>s.ani.some(a=>a.id==='elephant'),reward:'🐘',pts:40},
+  {id:28,text:'🐾 Tap 5 animals!',icon:'🐾',check:s=>s.aniTapped>=5,reward:'💫',pts:50},
+  {id:29,text:'🦁🐘🦒 Open the Zoo! Place 5 animals!',icon:'🎪',check:s=>s.ani.length>=5,reward:'🏆',pts:80},
+  {id:30,text:'🚪 Build the Zoo Gate!',icon:'🚪',check:s=>s.bld.some(b=>b.id==='zoo-gate'),reward:'🎉',pts:40},
+  {id:31,text:'🦓 Place the Zebra!',icon:'🦓',check:s=>s.ani.some(a=>a.id==='zebra'),reward:'🦓',pts:40},
+  {id:32,text:'🌊 Build an Animal Pool!',icon:'🌊',check:s=>s.bld.some(b=>b.id==='zoo-pool'),reward:'💦',pts:35},
+  {id:33,text:'🏆 ZOO MASTER! Place 8 animals!',icon:'🦁',check:s=>s.ani.length>=8,reward:'👑',pts:120},
+  {id:34,text:'🌟 ULTIMATE BUILDER! 20 objects!',icon:'🌟',check:s=>(s.veh.length+s.bld.length+s.ani.length)>=20,reward:'🏅',pts:200},
+];
+
+// =================== STATE ===================
+const S={
+  veh:[],bld:[],ani:[],rocks:[],holes:[],roads:[],roadPts:[],
+  drawingRoad:false,score:0,actions:0,
+  rocksSmashed:0,waterSprayed:0,excDigs:0,firesOut:0,aniTapped:0,
+  drag:null,dragType:null,idN:0,
+  timeOfDay:'day',weather:'clear',
+  mission:0,missionsDone:0,
+  emergency:false,emergencyBldId:null,
+  sel:null,selType:null,tab:'vehicles',
+};
+const uid=()=>++S.idN;
+
+// =================== EFFECTS ENGINE ===================
+function site(){return $('.layer-objects');}
+
+function burst(x,y,colors,count=12,spread=80){
+  const h=el('div','effect-host');h.style.cssText=`left:${x}px;top:${y}px;`;
+  const s=site();if(!s)return;
+  // ring
+  const ring=el('div','ring-burst');ring.style.cssText=`left:${x}px;top:${y}px;width:60px;height:60px;`;ring.style.setProperty('--rc',colors[0]||'#ffd700');s.appendChild(ring);setTimeout(()=>ring.remove(),700);
+  for(let i=0;i<count;i++){
+    const p=el('div','particle');
+    const ang=Math.random()*Math.PI*2, dist=spread*0.4+Math.random()*spread*0.6;
+    const cc=colors[~~(Math.random()*colors.length)];
+    const sz=Math.random()*10+4;
+    Object.assign(p.style,{width:sz+'px',height:sz+'px',backgroundColor:cc,animationDuration:(0.5+Math.random()*0.4)+'s',animationDelay:(Math.random()*0.1)+'s'});
+    p.style.setProperty('--dx',(Math.cos(ang)*dist)+'px');
+    p.style.setProperty('--dy',(Math.sin(ang)*dist-30)+'px');
+    p.style.setProperty('--rot',(Math.random()*720)+'deg');
+    h.appendChild(p);
+  }
+  s.appendChild(h);setTimeout(()=>h.remove(),1200);
+}
+
+function smashBurst(x,y){
+  const s=site();if(!s)return;
+  const h=el('div','effect-host');h.style.cssText=`left:${x}px;top:${y}px;`;
+  const fl=el('div','flash');fl.style.cssText=`left:-35px;top:-35px;width:70px;height:70px;background:radial-gradient(circle,rgba(255,200,50,0.9),transparent 70%);`;h.appendChild(fl);
+  for(let i=0;i<16;i++){
+    const sp=el('div','spark');
+    const ang=(i/16)*Math.PI*2, dist=60+Math.random()*50;
+    Object.assign(sp.style,{width:(Math.random()*14+5)+'px',height:(Math.random()*8+3)+'px',backgroundColor:['#AAA','#999','#888','#CCC'][~~(Math.random()*4)],borderRadius:'2px',animationDelay:(Math.random()*0.1)+'s',animationDuration:'0.7s'});
+    sp.style.setProperty('--dx',(Math.cos(ang)*dist)+'px');sp.style.setProperty('--dy',(Math.sin(ang)*dist)+'px');
+    h.appendChild(sp);
+  }
+  s.appendChild(h);setTimeout(()=>h.remove(),900);
+}
+
+function waterBurst(x,y){
+  burst(x,y,['#4FC3F7','#29B6F6','#81D4FA','#B3E5FC','#80DEEA'],16,90);
+}
+
+function fireBurst(x,y){
+  burst(x,y,['#FF4400','#FF8800','#FFD700','#FF2200','#FFA000'],14,70);
+}
+
+function popup(x,y,text,color){
+  const s=site();if(!s)return;
+  const b=el('div','text-pop');b.textContent=text;
+  Object.assign(b.style,{left:x+'px',top:(y-50)+'px',background:color,boxShadow:`0 4px 18px ${color}66`});
+  s.appendChild(b);setTimeout(()=>b.remove(),1400);
+}
+
+function pawTrail(x,y){
+  const s=site();if(!s)return;
+  const paws=['🐾','✨','💫','⭐','🌟'];
+  for(let i=0;i<6;i++){
+    setTimeout(()=>{
+      const p=el('div','paw-trail');
+      const px=x+(Math.random()-0.5)*80, py=y+(Math.random()-0.5)*60;
+      p.style.left=px+'px';p.style.top=py+'px';
+      p.style.setProperty('--r',(Math.random()*60-30)+'deg');
+      p.textContent=paws[~~(Math.random()*paws.length)];
+      s.appendChild(p);setTimeout(()=>p.remove(),1100);
+    },i*80);
+  }
+}
+
+function confetti(cx,cy){
+  const cols=['#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#FF8C00','#9B59B6','#E74C3C','#F39C12','#1ABC9C'];
+  const host=el('div');host.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;pointer-events:none;z-index:9999;`;
+  for(let i=0;i<50;i++){
+    const p=el('div','confetti-bit');
+    const dx=(Math.random()-0.5)*340,dy=-Math.random()*280-40,sz=Math.random()*11+4;
+    Object.assign(p.style,{width:sz+'px',height:(Math.random()>0.5?sz:sz*0.5)+'px',borderRadius:Math.random()>0.5?'50%':'2px',backgroundColor:cols[~~(Math.random()*cols.length)]});
+    p.style.setProperty('--dx',dx+'px');p.style.setProperty('--dy',dy+'px');
+    p.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+    p.style.setProperty('--del',(Math.random()*0.3)+'s');
+    p.style.setProperty('--dur',(1.3+Math.random()*0.9)+'s');
+    host.appendChild(p);
+  }
+  document.body.appendChild(host);setTimeout(()=>host.remove(),2800);
+}
+
+function firework(x,y){
+  const cols=['#FFD700','#FF6347','#00E5FF','#FF69B4','#7FFF00','#FF8C00'];
+  const host=el('div');host.style.cssText=`position:fixed;left:${x}px;top:${y}px;pointer-events:none;z-index:9999;`;
+  for(let i=0;i<20;i++){
+    const ang=(i/20)*Math.PI*2, dist=65+Math.random()*45;
+    const d=el('div','firework-dot');
+    const sz=Math.random()*6+3,cc=cols[~~(Math.random()*cols.length)];
+    Object.assign(d.style,{width:sz+'px',height:sz+'px',backgroundColor:cc,boxShadow:`0 0 8px 3px ${cc}`,animationDuration:(0.8+Math.random()*0.3)+'s'});
+    d.style.setProperty('--dx',(Math.cos(ang)*dist)+'px');d.style.setProperty('--dy',(Math.sin(ang)*dist)+'px');
+    host.appendChild(d);
+  }
+  document.body.appendChild(host);setTimeout(()=>host.remove(),1300);
+}
+
+function milestone(count){
+  const s=site();if(!s)return;
+  const r=s.parentElement.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  confetti(cx,cy);firework(cx-110,cy-60);firework(cx+110,cy-40);
+  setTimeout(()=>firework(cx,cy-90),320);
+  playSound('mission');
+  const b=el('div','milestone',`🎉 ${count} ACTIONS!<small>INCREDIBLE BUILDER!</small>`);
+  s.appendChild(b);setTimeout(()=>b.remove(),2800);
+}
+function checkMilestone(){if([5,10,20,30,50,75,100,150,200].includes(S.actions))milestone(S.actions);}
+
+function updateScore(){
+  const e=$('.score-pill');if(!e)return;
+  e.textContent='⭐ '+S.score;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');
+}
+
+// =================== FIRE SYSTEM ===================
+function startFire(){
+  const cand=S.bld.filter(b=>!b.onFire&&b.id!=='fire-station');if(!cand.length)return;
+  const t=cand[~~(Math.random()*cand.length)];
+  t.onFire=true;S.emergency=true;S.emergencyBldId=t.placedId;
+  playSound('fire');popup(t.x,t.y,'🔥 FIRE! 🔥','#FF2200');
+  $('.site').classList.add('emergency-mode');
+  renderBld();renderMissionBar();
+}
+function extinguish(id){
+  const b=S.bld.find(b=>b.placedId===id);if(!b||!b.onFire)return;
+  b.onFire=false;S.emergency=false;S.emergencyBldId=null;S.firesOut++;S.score+=50;
+  updateScore();checkMilestone();checkMission();playSound('extinguish');
+  $('.site').classList.remove('emergency-mode');
+  popup(b.x,b.y,'SAVED! 💧🎉','#4FC3F7');waterBurst(b.x,b.y);
+  const r=site().parentElement.getBoundingClientRect();
+  confetti(r.left+r.width/2,r.top+r.height/2);
+  renderBld();
+}
+function waterHose(fx,fy,tx,ty){
+  const s=site();if(!s)return;
+  const dx=tx-fx,dy=ty-fy,len=Math.sqrt(dx*dx+dy*dy);
+  const ang=Math.atan2(dy,dx)*180/Math.PI;
+  const ws=el('div','water-stream');
+  ws.style.cssText=`left:${fx}px;top:${fy}px;width:${len}px;transform-origin:0 50%;transform:rotate(${ang}deg);background:linear-gradient(90deg,rgba(79,195,247,0.95),rgba(79,195,247,0.1));border-radius:4px;`;
+  s.appendChild(ws);setTimeout(()=>ws.remove(),800);waterBurst(tx,ty);
+}
+setInterval(()=>{if(!S.emergency&&S.bld.length>=2&&Math.random()<0.35)startFire();},50000);
+
+// =================== MISSIONS ===================
+function checkMission(){
+  if(S.mission>=MISSIONS.length)return;
+  if(MISSIONS[S.mission].check(S))completeMission();
+}
+function completeMission(){
+  const m=MISSIONS[S.mission];S.score+=m.pts;S.missionsDone++;updateScore();playSound('mission');
+  const r=site().parentElement.getBoundingClientRect();
+  confetti(r.left+r.width/2,r.top+r.height/2);
+  firework(r.left+r.width*0.3,r.top+r.height*0.35);
+  firework(r.left+r.width*0.7,r.top+r.height*0.4);
+  const o=el('div','mc-overlay');
+  o.innerHTML=`<div class="mc-card"><h2>GREAT JOB! 🎉</h2><div class="mc-reward">${m.reward} ${m.reward} ${m.reward}</div><p class="mc-pts">+${m.pts} points!</p><button class="mc-btn">NEXT MISSION ▶</button></div>`;
+  site().parentElement.appendChild(o);
+  o.querySelector('.mc-btn').addEventListener('click',()=>{o.remove();S.mission++;renderMissionBar();});
+}
+function renderMissionBar(){
+  const bar=$('.mission-bar');if(!bar)return;
+  if(S.mission>=MISSIONS.length){bar.innerHTML=`<span class="mission-icon">🏆</span><span class="mission-text">ALL MISSIONS COMPLETE! LEGENDARY BUILDER! 🎉🎉🎉</span>`;return;}
+  if(S.emergency){
+    bar.innerHTML=`<span class="mission-icon" style="animation-duration:0.4s">🚨</span><span class="mission-text" style="color:#FF5555;">🔥 EMERGENCY! Tap fire truck → tap burning building!</span><button class="mission-skip" style="border-color:#FF5555;color:#FF5555;">SKIP 🔥</button>`;
+    bar.querySelector('.mission-skip').addEventListener('click',()=>{
+      if(S.emergencyBldId){const b=S.bld.find(b=>b.placedId===S.emergencyBldId);if(b)b.onFire=false;}
+      S.emergency=false;S.emergencyBldId=null;$('.site').classList.remove('emergency-mode');renderBld();renderMissionBar();
+    });return;
+  }
+  const m=MISSIONS[S.mission];
+  bar.innerHTML=`<span class="mission-icon">${m.icon}</span><span class="mission-text">${m.text}</span><span style="color:#444;font-size:0.5rem;font-weight:800;">${S.mission+1}/${MISSIONS.length}</span><button class="mission-skip">SKIP ▶</button>`;
+  bar.querySelector('.mission-skip').addEventListener('click',()=>{S.mission++;renderMissionBar();});
+}
+
+// =================== DAY/NIGHT/WEATHER ===================
+function applyTime(){
+  const themes={
+    day:{sky:'linear-gradient(180deg,#1a6da8 0%,#2e8fcc 35%,#a8d8f0 100%)',ground:'linear-gradient(180deg,#3a7a32 0%,#2d5a27 50%,#1a3a16 100%)',stars:0,sun:'#FFD700',ss:'rgba(255,215,0,0.4)',clouds:0.9},
+    sunset:{sky:'linear-gradient(180deg,#C0392B 0%,#E74C3C 20%,#E67E22 40%,#F39C12 60%,#5DADE2 100%)',ground:'linear-gradient(180deg,#5a3e28 0%,#3d2510 50%,#1a0f05 100%)',stars:0,sun:'#FF4500',ss:'rgba(255,69,0,0.5)',clouds:0.7},
+    night:{sky:'linear-gradient(180deg,#020408 0%,#0a0f1c 40%,#111828 100%)',ground:'linear-gradient(180deg,#0f1a0d 0%,#081006 50%,#020802 100%)',stars:1,sun:'#FFFACD',ss:'rgba(245,245,180,0.25)',clouds:0.2},
+  };
+  const t=themes[S.timeOfDay];
+  $('.layer-sky').style.background=t.sky;
+  $('.layer-ground').style.background=t.ground;
+  $('.layer-stars').style.opacity=t.stars;
+  const sm=$('.sun-moon');sm.style.background=t.sun;sm.style.boxShadow=`0 0 50px 20px ${t.ss}`;
+  $$('.cloud').forEach(c=>{c.style.opacity=t.clouds;});
+  renderBld();buildMountains();
+}
+function applyWeather(){
+  const wl=$('.layer-weather');wl.innerHTML='';
+  if(S.weather==='rain'){
+    for(let i=0;i<70;i++){const d=el('div','rain-drop');d.style.left=(Math.random()*100)+'%';d.style.height=(18+Math.random()*14)+'px';d.style.setProperty('--dur',(0.45+Math.random()*0.4)+'s');d.style.setProperty('--del',(Math.random()*2)+'s');wl.appendChild(d);}
+  }else if(S.weather==='snow'){
+    for(let i=0;i<50;i++){const f=el('div','snow-flake');f.style.left=(Math.random()*100)+'%';f.style.setProperty('--sz',(3+Math.random()*6)+'px');f.style.setProperty('--dur',(3+Math.random()*5)+'s');f.style.setProperty('--del',(Math.random()*5)+'s');wl.appendChild(f);}
+  }
+}
+
+// =================== TERRAIN GENERATION ===================
+function buildMountains(){
+  const ml=$('.layer-mountains');if(!ml)return;ml.innerHTML='';
+  const w=window.innerWidth, h=80;
+  const isNight=S.timeOfDay==='night';
+  const cols=S.timeOfDay==='day'?['#2d5a27','#3a7a32']:S.timeOfDay==='sunset'?['#6b3a1f','#4a2510']:['#0d1f0b','#081408'];
+  const svg=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block">
+    <path d="M0 ${h} ${Array.from({length:20},(_,i)=>{const x=(i/(19))*(w);const y=h-20-Math.sin(i*0.9+1)*28-Math.sin(i*0.3)*18;return`L${x} ${y}`;}).join(' ')} L${w} ${h} Z" fill="${cols[0]}" opacity="0.95"/>
+    <path d="M0 ${h} ${Array.from({length:18},(_,i)=>{const x=(i/17*1.15-0.07)*w;const y=h-14-Math.sin(i*1.1+2)*22-Math.sin(i*0.5)*12;return`L${Math.max(0,Math.min(w,x))} ${y}`;}).join(' ')} L${w} ${h} Z" fill="${cols[1]}" opacity="0.8"/>
+    ${isNight?Array.from({length:12},(_,i)=>{const bx=50+i*(w/13);const by=h-30-Math.random()*20;return`<rect x="${bx}" y="${by}" width="18" height="30" fill="#0a1a0a"/><rect x="${bx+4}" y="${by+6}" width="4" height="4" fill="#FFD700" opacity="${0.3+Math.random()*0.6}"/><rect x="${bx+10}" y="${by+6}" width="4" height="4" fill="#FFD700" opacity="${0.3+Math.random()*0.6}"/><rect x="${bx+4}" y="${by+14}" width="4" height="4" fill="#FFD700" opacity="${0.2+Math.random()*0.5}"/><rect x="${bx+10}" y="${by+14}" width="4" height="4" fill="#FFD700" opacity="${0.2+Math.random()*0.5}"/>`;}).join(''):''}
+  </svg>`;
+  ml.innerHTML=svg;
+}
+
+function buildGrass(){
+  const gl=$('.layer-grass');if(!gl)return;gl.innerHTML='';
+  const w=window.innerWidth;
+  let svg=`<svg viewBox="0 0 ${w} 60" width="${w}" height="60" style="display:block">`;
+  for(let x=0;x<w;x+=8){
+    const h=10+Math.random()*25, sway=3+Math.random()*6, spd=2+Math.random()*3;
+    const g1=3+Math.random()*4, g2=3+Math.random()*4;
+    const col=S.timeOfDay==='night'?'#0a1f08':S.timeOfDay==='sunset'?'#4a3010':'#2d7a28';
+    svg+=`<path d="M${x} 60 Q${x+g1} ${60-h*0.6} ${x+1} ${60-h}" stroke="${col}" stroke-width="1.5" fill="none" opacity="${0.5+Math.random()*0.5}"/>`;
+  }
+  svg+='</svg>';gl.innerHTML=svg;
+}
+
+function buildStars(){
+  const sl=$('.layer-stars');if(!sl)return;sl.innerHTML='';
+  const w=window.innerWidth, h=window.innerHeight*0.55;
+  let svg=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block">`;
+  for(let i=0;i<120;i++){
+    const x=Math.random()*w, y=Math.random()*h, r=0.5+Math.random()*2;
+    const op=0.3+Math.random()*0.7, spd=1+Math.random()*4;
+    svg+=`<circle cx="${x}" cy="${y}" r="${r}" fill="white" opacity="${op}"><animate attributeName="opacity" values="${op};${op*0.2};${op}" dur="${spd}s" repeatCount="indefinite"/></circle>`;
+  }
+  // Moon craters
+  svg+=`<circle cx="${w*0.85}" cy="45" r="4" fill="rgba(200,200,180,0.15)"/>`;
+  svg+=`<circle cx="${w*0.85+12}" cy="35" r="3" fill="rgba(200,200,180,0.1)"/>`;
+  svg+='</svg>';sl.innerHTML=svg;
+}
+
+// =================== RENDERERS ===================
+function renderRoads(){
+  $$('.road-svg',site()).forEach(e=>e.remove());
+  const all=[...S.roads];if(S.drawingRoad&&S.roadPts.length>1)all.push(S.roadPts);
+  all.forEach(pts=>{
+    if(pts.length<2)return;
+    const d=pts.reduce((a,p,i)=>{if(i===0)return`M ${p.x} ${p.y}`;const pr=pts[i-1];return`${a} Q ${pr.x} ${pr.y} ${(pr.x+p.x)/2} ${(pr.y+p.y)/2}`;},'');
+    const ns='http://www.w3.org/2000/svg';const s=document.createElementNS(ns,'svg');s.setAttribute('class','road-svg');
+    [[28,'#2a2a2a'],[24,'#3a3a3a']].forEach(([w,c])=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');s.appendChild(p);});
+    const l=document.createElementNS(ns,'path');l.setAttribute('d',d);l.setAttribute('stroke','#FFD700');l.setAttribute('stroke-width','2');l.setAttribute('fill','none');l.setAttribute('stroke-linecap','round');l.setAttribute('stroke-dasharray','14 10');s.appendChild(l);
+    site().appendChild(s);
+  });
+}
+
+function renderHoles(){
+  $$('.hole',site()).forEach(e=>e.remove());
+  S.holes.forEach(h=>{
+    const dep=Math.min(h.depth,5),sz=22+dep*10;
+    const d=el('div','hole');d.style.left=h.x+'px';d.style.top=h.y+'px';
+    d.innerHTML=`<svg viewBox="0 0 60 30" width="${sz}" height="${sz*0.5}"><ellipse cx="30" cy="15" rx="28" ry="12" fill="rgba(0,0,0,${0.35+dep*0.1})"/><ellipse cx="30" cy="15" rx="20" ry="8" fill="rgba(20,10,0,${0.5+dep*0.1})"/>${dep>=3?'<ellipse cx="30" cy="16" rx="12" ry="5" fill="rgba(30,80,160,0.3)"/>':''}</svg>`;
+    site().appendChild(d);
+  });
+}
+
+function renderRocks(){
+  $$('.rock',site()).forEach(e=>e.remove());
+  S.rocks.forEach(r=>{
+    const d=el('div',`rock${S.activeTool==='smash'?' smashable':''}`);
+    d.style.left=r.x;d.style.top=r.y;d.style.transform=`translate(-50%,-50%) scale(${r.scale||1})`;d.dataset.id=r.id;
+    d.innerHTML=`<svg viewBox="0 0 50 45" width="${40*(r.scale||1)}" height="${36*(r.scale||1)}"><defs><radialGradient id="rg"><stop offset="30%" stop-color="#aaa"/><stop offset="100%" stop-color="#666"/></radialGradient></defs><path d="M8 38 L3 25 L10 12 L22 5 L38 8 L47 20 L44 35 L30 42 Z" fill="url(#rg)" stroke="#555" stroke-width="1.5"/><path d="M12 35 L8 25 L14 15 L24 10 L35 13 L40 22 L37 32 L28 37 Z" fill="#bbb" opacity="0.3"/>${r.hits>=1?'<line x1="18" y1="12" x2="28" y2="30" stroke="#444" stroke-width="1.5"/>':''} ${r.hits>=2?'<line x1="30" y1="10" x2="20" y2="28" stroke="#444" stroke-width="1.5"/><line x1="15" y1="20" x2="35" y2="22" stroke="#444" stroke-width="1"/>':''}</svg>`;
+    d.addEventListener('pointerdown',e=>{if(S.activeTool==='smash'){e.stopPropagation();smashRock(r.id);}});
+    site().appendChild(d);
+  });
+}
+
+function renderVeh(){
+  $$('.placed-vehicle',site()).forEach(e=>e.remove());
+  S.veh.forEach(v=>{
+    const cls=['placed-vehicle'];
+    if(v.isNew)cls.push('dropping');
+    if(v.isActive)cls.push('bouncing');
+    if(v.driving)cls.push('driving');
+    const d=el('div',cls.join(' '));
+    d.style.left=v.x+'px';d.style.top=v.y+'px';
+    d.style.transform=`translate(-50%,-50%) scaleX(${v.flipX?-1:1})`;
+    const hasSiren=(v.special==='siren'||v.special==='water')&&v.driving;
+    d.innerHTML=(hasSiren?'<div class="siren-bar"><div class="siren-dot r"></div><div class="siren-dot b"></div></div>':'')+
+      v.svg(1.2,v.driving||v.isActive)+
+      (v.driving?'<div class="shadow-blob" style="width:40px;height:8px;"></div>':'');
+    d.dataset.id=v.placedId;
+    d.addEventListener('pointerdown',e=>{
+      if(S.activeTool==='move'){e.stopPropagation();S.drag=v.placedId;S.dragType='vehicle';}
+      else{e.stopPropagation();tapVeh(v.placedId);}
+    });
+    site().appendChild(d);
+  });
+}
+
+function renderBld(){
+  $$('.placed-building',site()).forEach(e=>e.remove());
+  S.bld.forEach(b=>{
+    const d=el('div',`placed-building${b.isNew?' dropping':''}${b.onFire?' on-fire':''}`);
+    d.style.left=b.x+'px';d.style.top=b.y+'px';d.style.transform='translate(-50%,-50%)';
+    if(S.timeOfDay==='night')d.classList.add('night-glow');
+    const isN=S.timeOfDay==='night';
+    let html=['house','street-light','fire-station','police-station','hospital'].includes(b.id)?b.svg(1.2,isN):b.svg(1.2);
+    if(b.onFire){
+      html+=`<div class="fire-wrap"><svg viewBox="0 0 80 52" width="80" height="52" style="position:absolute;bottom:0;left:-8px">
+        <path d="M10 52 Q15 30 22 36 Q18 14 30 20 Q22 3 40 10 Q32 0 48 8 Q42 -2 56 10 Q52 4 64 16 Q70 22 66 38 Q74 30 72 52 Z" fill="#FF4400" opacity="0.92">
+          <animate attributeName="d" values="M10 52 Q15 30 22 36 Q18 14 30 20 Q22 3 40 10 Q32 0 48 8 Q42 -2 56 10 Q52 4 64 16 Q70 22 66 38 Q74 30 72 52 Z;M8 52 Q17 28 24 34 Q20 12 32 18 Q24 1 42 8 Q34 -2 50 6 Q44 -4 58 8 Q54 2 66 14 Q72 20 68 36 Q76 28 74 52 Z;M10 52 Q15 30 22 36 Q18 14 30 20 Q22 3 40 10 Q32 0 48 8 Q42 -2 56 10 Q52 4 64 16 Q70 22 66 38 Q74 30 72 52 Z" dur="0.35s" repeatCount="indefinite"/>
+        </path>
+        <path d="M25 52 Q28 35 34 40 Q30 22 40 28 Q36 14 48 20 Q44 28 52 38 Q56 28 54 52 Z" fill="#FF8800" opacity="0.85">
+          <animate attributeName="d" values="M25 52 Q28 35 34 40 Q30 22 40 28 Q36 14 48 20 Q44 28 52 38 Q56 28 54 52 Z;M23 52 Q30 33 36 38 Q32 20 42 26 Q38 12 50 18 Q46 26 54 36 Q58 26 56 52 Z;M25 52 Q28 35 34 40 Q30 22 40 28 Q36 14 48 20 Q44 28 52 38 Q56 28 54 52 Z" dur="0.28s" repeatCount="indefinite"/>
+        </path>
+        <path d="M34 52 Q37 40 40 44 Q38 30 44 35 Q42 25 50 30 Q48 38 52 46 Q54 38 52 52 Z" fill="#FFD700" opacity="0.75">
+          <animate attributeName="opacity" values="0.75;1;0.75" dur="0.22s" repeatCount="indefinite"/>
+        </path>
+      </svg></div>`;
+      html+=`<div class="emg-badge">🔥 ON FIRE!</div>`;
+      for(let i=0;i<3;i++)html+=`<div class="smoke-puff" style="width:${14+i*9}px;height:${14+i*9}px;left:${18+i*16}%;top:-${12+i*9}px;animation-delay:${i*0.6}s;--sdx:${(Math.random()-0.5)*28}px;--sdy:-${44+i*22}px"></div>`;
+    }
+    d.innerHTML=html;d.dataset.id=b.placedId;
+    d.addEventListener('pointerdown',e=>{
+      if(b.onFire){
+        e.stopPropagation();
+        const ft=S.veh.find(v=>v.id==='fire-truck');
+        if(ft){waterHose(ft.x,ft.y,b.x,b.y);ft.isActive=true;setTimeout(()=>{ft.isActive=false;renderVeh();},900);extinguish(b.placedId);}
+        else popup(b.x,b.y,'Need fire truck! 🚒','#FF4400');
+      }else if(S.activeTool==='move'){e.stopPropagation();S.drag=b.placedId;S.dragType='building';}
+    });
+    site().appendChild(d);
+  });
+}
+
+function renderAni(){
+  $$('.placed-animal',site()).forEach(e=>e.remove());
+  S.ani.forEach(a=>{
+    const cls=['placed-animal'];
+    if(a.isNew)cls.push('dropping');
+    if(a.isActive)cls.push('excited');
+    if(a.walking)cls.push('walking');
+    const d=el('div',cls.join(' '));
+    d.style.left=a.x+'px';d.style.top=a.y+'px';
+    d.style.transform=`translate(-50%,-50%) scaleX(${(a.wd||1)>0?1:-1})`;
+    d.innerHTML=a.svg(1.15,a.isActive||a.walking)+(a.walking?'<div class="shadow-blob" style="width:36px;height:7px;"></div>':'');
+    d.dataset.id=a.placedId;
+    d.addEventListener('pointerdown',e=>{
+      if(S.activeTool==='move'){e.stopPropagation();S.drag=a.placedId;S.dragType='animal';}
+      else{e.stopPropagation();tapAni(a.placedId);}
+    });
+    site().appendChild(d);
+  });
+}
+
+function renderAll(){renderRoads();renderHoles();renderRocks();renderVeh();renderBld();renderAni();updateHint();}
+
+function updateHint(){
+  let h=$('.hint-text',site());
+  const anyPlaced=S.veh.length||S.bld.length||S.ani.length||S.holes.length||S.roads.length;
+  if(anyPlaced){if(h)h.remove();return;}
+  if(!h){h=el('div','hint-text');site().appendChild(h);}
+  const msgs={place:S.sel?'👆 TAP THE SCENE TO PLACE!':'👇 PICK SOMETHING BELOW!',move:'✋ TAP & DRAG TO MOVE!',road:'✏️ DRAW A ROAD ON THE GROUND!',dig:'⛏️ TAP THE GROUND TO DIG!',smash:'💥 TAP A ROCK TO SMASH IT!',weather:'🌤️ TAP SKY BUTTON ABOVE!'};
+  h.textContent=msgs[S.activeTool]||'👇 PICK SOMETHING BELOW!';
+}
+
+// =================== VEHICLE ACTIONS ===================
+// Drive loop
+setInterval(()=>{
+  let c=false;
+  S.veh.forEach(v=>{
+    if(!v.driving||!v.roadPath)return;
+    let i=(v.pathIndex||0)+2;if(i>=v.roadPath.length)i=0;
+    const pt=v.roadPath[i],pr=v.roadPath[Math.max(0,i-1)];
+    v.x=pt.x;v.y=pt.y;v.pathIndex=i;v.flipX=pt.x<pr.x;c=true;
+  });
+  if(c)renderVeh();
+},40);
+
+// Animal walk loop
+setInterval(()=>{
+  let c=false;
+  S.ani.forEach(a=>{
+    if(!a.walking||!a.walks)return;
+    const sc=site();if(!sc)return;
+    const rect=sc.getBoundingClientRect();
+    a.x+=(a.wd||1)*1.8;
+    if(a.x>rect.width-20){a.wd=-1;}
+    if(a.x<20){a.wd=1;}
+    c=true;
+  });
+  if(c)renderAni();
+},55);
+
+function tapVeh(id){
+  const v=S.veh.find(v=>v.placedId===id);if(!v)return;
+  v.isActive=true;
+
+  if(v.special==='dig'){
+    popup(v.x,v.y,'DIG DIG! ⛏️',v.color);
+    burst(v.x+32,v.y+22,['#8B7355','#A0845C','#C4A265'],10,70);
+    const hx=v.x+26+(Math.random()-0.5)*22, hy=v.y+26+(Math.random()-0.5)*12;
+    const ex=S.holes.find(h=>Math.abs(h.x-hx)<32&&Math.abs(h.y-hy)<32);
+    if(ex)ex.depth++;else S.holes.push({id:uid(),x:hx,y:hy,depth:1});
+    S.score+=8;S.actions++;S.excDigs++;
+    updateScore();checkMilestone();checkMission();playSound('dig');renderHoles();renderVeh();
+    setTimeout(()=>{v.isActive=false;renderVeh();},800);return;
+  }
+  if(v.special==='water'){
+    popup(v.x,v.y,'PSHHHHH! 💧','#4FC3F7');
+    waterBurst(v.x+50,v.y-20);
+    if(S.emergencyBldId){const fb=S.bld.find(b=>b.placedId===S.emergencyBldId);if(fb){waterHose(v.x,v.y,fb.x,fb.y);setTimeout(()=>extinguish(S.emergencyBldId),420);}}
+    S.score+=8;S.actions++;S.waterSprayed++;
+    updateScore();checkMilestone();checkMission();playSound('water');renderVeh();
+    setTimeout(()=>{v.isActive=false;renderVeh();},900);return;
+  }
+  if(v.special==='siren'){
+    v.driving=!v.driving;
+    if(v.driving&&!v.roadPath){for(const r of S.roads){for(const pt of r){if(Math.hypot(pt.x-v.x,pt.y-v.y)<100){v.roadPath=r;v.pathIndex=0;break;}}if(v.roadPath)break;}}
+    popup(v.x,v.y,v.sound,v.color);burst(v.x,v.y,['#FF0000','#0066FF','#FFFFFF'],8,50);
+    S.score+=5;S.actions++;updateScore();playSound('siren');renderVeh();
+    setTimeout(()=>{v.isActive=false;renderVeh();},900);return;
+  }
+  if(v.special==='fly'){
+    popup(v.x,v.y,'CHOP CHOP! 🚁',v.color);burst(v.x,v.y+30,['#1ABC9C','#16A085','#ABEBC6'],10,60);
+    S.score+=5;S.actions++;updateScore();playSound('honk');renderVeh();
+    setTimeout(()=>{v.isActive=false;renderVeh();},800);return;
+  }
+  if(v.special==='bus'){
+    const kids=el('div','bus-kids');kids.textContent='😄🤩😆🥳😊';kids.style.left=v.x+'px';kids.style.top=(v.y-40)+'px';site().appendChild(kids);setTimeout(()=>kids.remove(),1600);
+    popup(v.x,v.y,'HONK HONK! 🎒','#FFD700');
+    S.score+=8;S.actions++;updateScore();playSound('bus');renderVeh();
+    setTimeout(()=>{v.isActive=false;renderVeh();},700);return;
+  }
+  if(v.special==='jump'){
+    popup(v.x,v.y,'ROOAAR! 💪',v.color);
+    smashBurst(v.x,v.y+20);
+    S.score+=10;S.actions++;updateScore();checkMilestone();checkMission();playSound('jump');renderVeh();
+    setTimeout(()=>{v.isActive=false;renderVeh();},600);return;
+  }
+  if(v.special==='zoom'){
+    v.driving=!v.driving;
+    if(v.driving&&!v.roadPath){for(const r of S.roads){for(const pt of r){if(Math.hypot(pt.x-v.x,pt.y-v.y)<100){v.roadPath=r;v.pathIndex=0;break;}}if(v.roadPath)break;}}
+    popup(v.x,v.y,'ZOOM! 🏁',v.color);burst(v.x,v.y,['#E74C3C','#FFD700','#FFFFFF'],10,60);
+    S.score+=8;S.actions++;updateScore();checkMilestone();checkMission();playSound('zoom');renderVeh();
+    setTimeout(()=>{v.isActive=false;renderVeh();},600);return;
+  }
+  popup(v.x,v.y,v.sound,v.color);burst(v.x,v.y,['#FFD700','#FF8C00','#FFF'],8,50);
+  S.score+=5;S.actions++;updateScore();playSound('honk');renderVeh();
+  setTimeout(()=>{v.isActive=false;renderVeh();},800);
+}
+
+// =================== ANIMAL ACTIONS ===================
+function tapAni(id){
+  const a=S.ani.find(a=>a.placedId===id);if(!a)return;
+  a.isActive=true;
+  popup(a.x,a.y,a.sound,a.color);
+  pawTrail(a.x,a.y);
+  burst(a.x,a.y,[a.color,'#FFD700','#FFFFFF'],10,60);
+  S.score+=8;S.actions++;S.aniTapped++;
+  if(a.walks){a.walking=true;setTimeout(()=>{a.walking=false;renderAni();},2500);}
+  updateScore();checkMilestone();checkMission();
+  playSound(ANIMAL_SND_MAP[a.id]||'honk');renderAni();
+  setTimeout(()=>{a.isActive=false;renderAni();},700);
+}
+
+// =================== PLACE / DIG / ROAD / SMASH ===================
+function placeItem(x,y){
+  if(!S.sel)return;
+  if(S.selType==='animal'){
+    const an=ANIMALS.find(a=>a.id===S.sel);if(!an)return;const id=uid();
+    S.ani.push({...an,x,y,placedId:id,isNew:true,isActive:false,walking:false,wd:1});
+    burst(x,y,[an.color,'#FFD700','#FFF'],10,60);popup(x,y,an.sound,an.color);
+    S.score+=10;S.actions++;
+    updateScore();checkMilestone();checkMission();playSound(ANIMAL_SND_MAP[an.id]||'place');
+    setTimeout(()=>{const a=S.ani.find(a=>a.placedId===id);if(a)a.isNew=false;renderAni();},700);
+    renderAni();return;
+  }
+  if(S.selType==='vehicle'){
+    const veh=VEHICLES.find(v=>v.id===S.sel);if(!veh)return;const id=uid();
+    let road=null;
+    for(const r of S.roads){for(const pt of r){if(Math.hypot(pt.x-x,pt.y-y)<65){road=r;break;}}if(road)break;}
+    S.veh.push({...veh,x,y,placedId:id,isNew:true,isActive:false,driving:!!road,roadPath:road,pathIndex:0,flipX:false});
+    burst(x,y,[veh.color,'#FFD700'],8,55);popup(x,y,veh.sound,veh.color);
+    S.score+=10;S.actions++;
+    updateScore();checkMilestone();checkMission();playSound(road?'drive':'place');
+    setTimeout(()=>{const v=S.veh.find(v=>v.placedId===id);if(v)v.isNew=false;renderVeh();},700);
+    renderVeh();return;
+  }
+  // building or zoo building
+  const allBld=[...BUILDINGS,...ZOO_BUILDINGS];
+  const bld=allBld.find(b=>b.id===S.sel);if(!bld)return;const id=uid();
+  S.bld.push({...bld,x,y,placedId:id,isNew:true,onFire:false});
+  burst(x,y,[bld.color,'#27AE60','#FFF'],8,55);popup(x,y,'BUILT! 🔨',bld.color);
+  S.score+=15;S.actions++;
+  updateScore();checkMilestone();checkMission();playSound('build');
+  setTimeout(()=>{const b=S.bld.find(b=>b.placedId===id);if(b)b.isNew=false;renderBld();},700);
+  renderBld();
+}
+
+function dig(x,y){
+  const ex=S.holes.find(h=>Math.abs(h.x-x)<32&&Math.abs(h.y-y)<32);
+  if(ex)ex.depth++;else S.holes.push({id:uid(),x,y,depth:1});
+  burst(x,y,['#8B7355','#A0845C','#6B4513'],10,65);popup(x,y,'DIG!','#8B4513');
+  S.score+=3;S.actions++;updateScore();checkMilestone();checkMission();playSound('dig');renderHoles();
+}
+
+function smashRock(rid){
+  const r=S.rocks.find(r=>r.id===rid);if(!r)return;
+  const sc=site();const rect=sc.getBoundingClientRect();
+  const rx=(parseFloat(r.x)/100)*rect.width, ry=(parseFloat(r.y)/100)*rect.height;
+  if(r.hits>=2){
+    S.rocks=S.rocks.filter(rk=>rk.id!==rid);
+    smashBurst(rx,ry);popup(rx,ry,'SMASHED! 💥','#E74C3C');
+    S.score+=20;S.actions++;S.rocksSmashed++;
+  }else{
+    r.hits++;burst(rx,ry,['#888','#999','#AAA'],8,50);popup(rx,ry,'CRACK!','#888');S.score+=5;
+  }
+  updateScore();checkMilestone();checkMission();playSound('smash');renderRocks();
+}
+
+function startRoad(x,y){S.drawingRoad=true;S.roadPts=[{x,y}];}
+function moveRoad(x,y){if(!S.drawingRoad)return;const l=S.roadPts[S.roadPts.length-1];if(l&&Math.hypot(x-l.x,y-l.y)>10){S.roadPts.push({x,y});renderRoads();}}
+function endRoad(){
+  if(S.roadPts.length>4){
+    S.roads.push([...S.roadPts]);S.score+=S.roadPts.length;S.actions++;
+    const m=S.roadPts[~~(S.roadPts.length/2)];
+    popup(m.x,m.y,'ROAD BUILT! 🛣️','#555');
+    updateScore();checkMilestone();checkMission();
+    S.veh.forEach(v=>{if(v.driving)return;for(const pt of S.roadPts){if(Math.hypot(pt.x-v.x,pt.y-v.y)<85){v.driving=true;v.roadPath=S.roads[S.roads.length-1];v.pathIndex=0;playSound('drive');break;}}});
+    renderVeh();
+  }
+  S.drawingRoad=false;S.roadPts=[];renderRoads();
+}
+
+// =================== CLEAR ===================
+function clearSite(){
+  S.veh=[];S.bld=[];S.ani=[];S.holes=[];S.roads=[];S.roadPts=[];
+  S.score=0;S.actions=0;S.rocksSmashed=0;S.waterSprayed=0;S.excDigs=0;S.firesOut=0;S.aniTapped=0;
+  S.rocks=[];S.mission=0;S.missionsDone=0;S.emergency=false;S.emergencyBldId=null;
+  $('.site').classList.remove('emergency-mode');
+  for(let i=0;i<7;i++)S.rocks.push({id:uid(),x:(8+Math.random()*84)+'%',y:(52+Math.random()*34)+'%',scale:0.6+Math.random()*0.9,hits:0});
+  updateScore();playSound('place');renderAll();renderMissionBar();buildMountains();buildGrass();
+}
+
+// =================== BUILD UI ===================
+function buildUI(){
+  const app=$('#app');app.innerHTML='';
+
+  // Header
+  const hdr=el('div','header');
+  hdr.innerHTML=`<div class="header-left"><div class="header-logo">🦁🏗️</div><div class="header-title">ZOO & CONSTRUCTION WORLD</div></div>
+    <div class="header-right">
+      <div class="score-pill">⭐ 0</div>
+      <button class="hdr-btn danger fire-btn">🔥 FIRE!</button>
+      <button class="hdr-btn clear-btn">🧹 CLEAR</button>
+    </div>`;
+  app.appendChild(hdr);
+  $('.fire-btn',hdr).addEventListener('click',()=>{if(S.bld.length===0)popup(100,100,'Build something first!','#FF4400');else startFire();});
+  $('.clear-btn',hdr).addEventListener('click',clearSite);
+
+  // Mission bar
+  const mb=el('div','mission-bar');app.appendChild(mb);
+
+  // Toolbar
+  const tb=el('div','toolbar');
+  TOOLS.forEach(tool=>{
+    const btn=el('button',`tool-btn${tool.id===S.activeTool?' active':''}`,`<span>${tool.icon}</span> ${tool.name}`);
+    btn.style.setProperty('--tc',tool.color);btn.style.setProperty('--tb',tool.color+'22');
+    btn.dataset.tool=tool.id;
+    btn.addEventListener('click',()=>{
+      if(tool.id==='weather'){
+        if(S.weather==='clear'&&S.timeOfDay==='day'){S.timeOfDay='sunset';}
+        else if(S.timeOfDay==='sunset'){S.timeOfDay='night';}
+        else if(S.timeOfDay==='night'&&S.weather==='clear'){S.weather='rain';}
+        else if(S.weather==='rain'){S.weather='snow';}
+        else{S.timeOfDay='day';S.weather='clear';}
+        applyTime();applyWeather();buildMountains();buildGrass();playSound('weather');checkMission();return;
+      }
+      S.activeTool=tool.id;
+      $$('.tool-btn',tb).forEach(b=>b.classList.toggle('active',b.dataset.tool===tool.id));
+      $('.picker').classList.toggle('dimmed',tool.id!=='place');
+      updateHint();renderRocks();
+    });
+    tb.appendChild(btn);
+  });
+  app.appendChild(tb);
+
+  // Site
+  const sc=el('div','site');
+  const sky=el('div','layer-sky');sc.appendChild(sky);
+  const stars=el('div','layer-stars');sc.appendChild(stars);
+  const mtn=el('div','layer-mountains');sc.appendChild(mtn);
+  const clouds=el('div','layer-clouds');
+  // Build 4 clouds
+  [{x:-120,y:12,sx:1,spd:38},{x:-280,y:48,sx:0.75,spd:52},{x:-50,y:6,sx:1.2,spd:42},{x:-400,y:30,sx:0.9,spd:60}].forEach(c=>{
+    const cl=el('div','cloud');cl.style.left=c.x+'px';cl.style.top=c.y+'px';cl.style.setProperty('--spd',c.spd+'s');cl.style.setProperty('--sx',c.sx);
+    cl.innerHTML=`<svg viewBox="0 0 130 55" width="105" height="44"><defs><filter id="cf"><feGaussianBlur in="SourceGraphic" stdDeviation="1.5"/></filter></defs><ellipse cx="65" cy="38" rx="54" ry="16" fill="white" filter="url(#cf)"/><ellipse cx="42" cy="30" rx="28" ry="20" fill="white"/><ellipse cx="78" cy="27" rx="24" ry="18" fill="white"/><ellipse cx="58" cy="22" rx="22" ry="16" fill="white"/><ellipse cx="92" cy="32" rx="16" ry="12" fill="#f5f5f5"/></svg>`;
+    clouds.appendChild(cl);
+  });
+  sc.appendChild(clouds);
+  const ground=el('div','layer-ground');sc.appendChild(ground);
+  const grass=el('div','layer-grass');sc.appendChild(grass);
+  const sunMoon=el('div','sun-moon');sunMoon.style.cssText='width:50px;height:50px;';sc.appendChild(sunMoon);
+  const weather=el('div','layer-weather');sc.appendChild(weather);
+  const go=el('div','layer-objects');
+
+  // Static scene items
+  [{x:'8%',y:'48%'},{x:'91%',y:'54%'},{x:'46%',y:'44%'}].forEach(c=>{
+    const cn=el('div','cone');cn.style.left=c.x;cn.style.top=c.y;
+    cn.innerHTML=`<svg viewBox="0 0 30 40" width="20" height="28"><polygon points="15,2 25,36 5,36" fill="#FF6B35"/><rect x="8" y="12" width="14" height="4" rx="1" fill="white" opacity="0.85"/><rect x="6" y="22" width="18" height="4" rx="1" fill="white" opacity="0.85"/><rect x="3" y="34" width="24" height="5" rx="2" fill="#222"/></svg>`;
+    go.appendChild(cn);
+  });
+  [{x:'14%',b:'8%',w:85},{x:'76%',b:'11%',w:64}].forEach(d=>{
+    const p=el('div','dirt-pile');p.style.left=d.x;p.style.bottom=d.b;
+    p.innerHTML=`<svg viewBox="0 0 80 30" width="${d.w}" height="${d.w*0.375}"><ellipse cx="40" cy="25" rx="38" ry="8" fill="#4a3010" opacity="0.7"/><path d="M10 25 Q25 4 40 8 Q55 4 70 25 Z" fill="#5a3a18" opacity="0.8"/></svg>`;
+    go.appendChild(p);
+  });
+
+  // Interaction
+  go.addEventListener('pointerdown',e=>{
+    const rect=go.getBoundingClientRect();const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    if(y<rect.height*0.36)return;
+    if(S.activeTool==='place')placeItem(x,y);
+    else if(S.activeTool==='dig')dig(x,y);
+    else if(S.activeTool==='road')startRoad(x,y);
+  });
+  go.addEventListener('pointermove',e=>{
+    const rect=go.getBoundingClientRect();const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    if(S.drag){
+      if(S.dragType==='animal'){const a=S.ani.find(a=>a.placedId===S.drag);if(a){a.x=x;a.y=y;a.walking=false;renderAni();}}
+      else if(S.dragType==='vehicle'){const v=S.veh.find(v=>v.placedId===S.drag);if(v){v.x=x;v.y=y;v.driving=false;v.roadPath=null;renderVeh();}}
+      else{const b=S.bld.find(b=>b.placedId===S.drag);if(b){b.x=x;b.y=y;renderBld();}}
+    }else if(S.activeTool==='road'&&S.drawingRoad)moveRoad(x,y);
+  });
+  go.addEventListener('pointerup',()=>{
+    if(S.drag){
+      if(S.dragType==='animal'){S.drag=null;S.dragType=null;renderAni();return;}
+      if(S.dragType==='vehicle'){
+        const v=S.veh.find(v=>v.placedId===S.drag);
+        if(v){for(const r of S.roads){for(const pt of r){if(Math.hypot(pt.x-v.x,pt.y-v.y)<65){v.driving=true;v.roadPath=r;v.pathIndex=0;playSound('drive');break;}}if(v.driving)break;}}
+      }
+      S.drag=null;S.dragType=null;renderVeh();renderBld();
+    }
+    if(S.activeTool==='road'&&S.drawingRoad)endRoad();
+  });
+
+  sc.appendChild(go);app.appendChild(sc);
+
+  // Picker
+  const pc=el('div','picker-container');
+  const tabs=el('div','picker-tabs');
+  tabs.innerHTML=`<div class="picker-tab active" data-tab="vehicles">🚜 Vehicles</div><div class="picker-tab" data-tab="buildings">🏗️ Build</div><div class="picker-tab" data-tab="zoo">🦁 Zoo</div>`;
+  pc.appendChild(tabs);
+  const pk=el('div','picker');
+
+  function renderPicker(){
+    pk.innerHTML='';
+    let items;
+    if(S.tab==='vehicles')items=VEHICLES;
+    else if(S.tab==='zoo')items=[...ANIMALS,...ZOO_BUILDINGS];
+    else items=BUILDINGS;
+    items.forEach(item=>{
+      const btn=el('button','item-btn');btn.dataset.id=item.id;
+      btn.innerHTML=`<div style="transform:scale(0.44);margin-bottom:-14px;margin-top:-8px;">${item.svg(1,false)}</div><span class="item-label">${item.name}</span>`;
+      btn.addEventListener('click',()=>{
+        let newType='building';
+        if(S.tab==='vehicles')newType='vehicle';
+        else if(S.tab==='zoo'&&ANIMALS.find(a=>a.id===item.id))newType='animal';
+        if(S.sel===item.id&&S.selType===newType){S.sel=null;S.selType=null;}
+        else{S.sel=item.id;S.selType=newType;}
+        S.activeTool='place';
+        $$('.tool-btn',tb).forEach(b=>b.classList.toggle('active',b.dataset.tool==='place'));
+        pk.classList.remove('dimmed');
+        $$('.item-btn',pk).forEach(b=>{
+          const sel=b.dataset.id===S.sel;
+          b.classList.toggle('selected',sel);
+          const itm=items.find(it=>it.id===b.dataset.id);
+          b.style.borderColor=sel?(itm?.color||'#FFD700'):'transparent';
+          b.style.background=sel?(itm?.color||'#FFD700')+'18':'rgba(255,255,255,0.04)';
+          b.style.boxShadow=sel?`0 0 12px ${itm?.color||'#FFD700'}44`:'';
+          const lbl=b.querySelector('.item-label');
+          if(lbl)lbl.style.color=sel?(itm?.color||'#FFD700'):'#666';
+        });
+        go.style.cursor=S.sel?'crosshair':'default';updateHint();
+      });
+      pk.appendChild(btn);
+    });
+  }
+
+  $$('.picker-tab',tabs).forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      S.tab=tab.dataset.tab;S.sel=null;S.selType=null;
+      $$('.picker-tab',tabs).forEach(t=>t.classList.toggle('active',t.dataset.tab===S.tab));
+      renderPicker();updateHint();
+    });
+  });
+  pc.appendChild(pk);app.appendChild(pc);
+
+  // Initial rocks
+  for(let i=0;i<7;i++)S.rocks.push({id:uid(),x:(8+Math.random()*84)+'%',y:(52+Math.random()*34)+'%',scale:0.6+Math.random()*0.9,hits:0});
+  renderPicker();renderAll();renderMissionBar();
+  applyTime();applyWeather();buildMountains();buildGrass();buildStars();
+}
+
+window.addEventListener('resize',()=>{initBgCanvas();buildMountains();buildGrass();buildStars();});
+initBgCanvas();drawBgCanvas();
+buildUI();
+</script>
+</body>
+</html>
